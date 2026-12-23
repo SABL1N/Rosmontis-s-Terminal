@@ -53,13 +53,26 @@
 
 </details>
 
-<sub>龙泡泡角色及相关素材版权归鹰角网络所有。丰川祥子角色及相关素材版权归 Bushiroad 所有。</sub>
+**导入《明日方舟》小人**　打开 **小人管理 → 导入 Spine 小人**，选择本地 ZIP，或同时选中同一组骨骼、图集和贴图。预览动作后点 **保存并使用**。
+
+<details>
+<summary>查看「黍」的导入与贴边演示</summary>
+
+示例使用 `.skel`、`.atlas` 和 `.webp` 三个文件。支持 Spine 3.8（不含 3.8.75），每组素材不超过 32 MB。[查看完整导入说明](docs/使用说明.md#自定义角色)
+
+<p align="center">
+  <img src="docs/images/arknights-shu-import.gif" width="420" alt="从小人管理导入明日方舟角色黍，预览待机和悬停动作，切换贴边探头与全身显示，保存并使用">
+</p>
+
+</details>
+
+<sub>龙泡泡、黍及相关素材版权归鹰角网络所有。丰川祥子及相关素材版权归 Bushiroad 所有。</sub>
 
 ## 数据与备份
 
 数据默认保存在程序旁的 `data.json`。可在侧栏「数据与备份」中更改路径或开启每日自动备份。升级前请先导出备份并退出旧程序。模型、原图和独立的 Markdown 文件需要另行备份。
 
-[自定义 Spine 角色](docs/使用说明.md#自定义角色) · [开发说明](docs/开发说明.md) · [MIT 许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[开发说明](docs/开发说明.md) · [MIT 许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
 ## 贡献者
 
