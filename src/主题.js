@@ -49,6 +49,7 @@ const appearance=(()=>{
   }
 
   function apply(){
+    dockAppearance.apply();
     const html=document.documentElement,period=periodAt(localHour??new Date().getHours());
     const id=db.dynamicTheme?'dynamic':manual();
     const changed=html.dataset.theme!==id;
@@ -79,6 +80,11 @@ const appearance=(()=>{
           全屏时自动隐藏<span class="autoTrack" aria-hidden="true"></span>
         </button>
       </div>`,'themeDialog');
+    const entry=document.createElement('button');
+    entry.id='openDockStyle';
+    entry.innerHTML=icon('cube')+'收起样式<span>'+(db.dockStyle==='peek'?'小人':'龙泡泡')+'</span>'+icon('down','xs');
+    entry.onclick=dockAppearance.show;
+    modal.querySelector('.dialogHead h2').after(entry);
     const toggle=$('#dynamicTheme'),buttons=all('.themeOption'),fullscreen=$('#hideOnFullscreen');
     toggle.querySelector('svg').append(coast());
     apply();

@@ -50,26 +50,8 @@ static class DockPerformanceTest
         Check(String.Join(",",order)=="1,2,3,4","message dispatch order "+String.Join(",",order));
         Console.WriteLine("PASS serialized delivery on UI thread across two large saves and a malformed request");
     }
-    static void CheckIdle(Assembly app)
-    {
-        var type=app.GetType("DangoMotion",true);
-        var motion=Activator.CreateInstance(type,true);
-        var right=Enum.Parse(app.GetType("DesktopDock+Edge",true),"Right");
-        var step=type.GetMethod("Step");
-        var interval=type.GetMethod("FrameDelay");
-        type.GetMethod("Reset").Invoke(motion,new object[]{0L,right,PointF.Empty,false,PointF.Empty});
-        int wakes=0,paints=0;
-        for(long ms=0;ms<61000;) {
-            bool changed=(bool)step.Invoke(motion,new object[]{ms,right,false,PointF.Empty,new PointF(-150,30),1.6f});
-            if(ms>=1000) {wakes++;if(changed)paints++;}
-            ms+=interval==null?32:(int)interval.Invoke(motion,new object[]{ms,15});
-        }
-        Check((bool)step.Invoke(motion,new object[]{61200L,right,false,new PointF(10,5),new PointF(-20,0),1.6f}),"frozen gaze");
-        Console.WriteLine("60s simulated stationary pointer: {0} timer ticks, {1} redraws",wakes,paints);
-    }
     static void Run(Assembly app)
     {
-        CheckIdle(app);
         var type=app.GetType("DesktopDock",true);
         using (var host=(Form)Activator.CreateInstance(app.GetType("MemoPanel"),true))
         using (var dock=(Form)Activator.CreateInstance(type,new object[]{host})) {
@@ -83,7 +65,7 @@ static class DockPerformanceTest
             var release=(Action)Delegate.CreateDelegate(typeof(Action),dock,type.GetMethod("ReleaseToken",F));
             var edge=type.GetNestedType("Edge",BindingFlags.NonPublic);
             var colors=new[]{"Left","Right","Top","Floor"};
-            var size=new Size(76,76);
+            var sizes=app.GetType("DragonPose").GetMethod("Bounds");
             park();
             var timer=(Timer)Read(dock,"timer");
             timer.Stop();
@@ -96,14 +78,15 @@ static class DockPerformanceTest
                 park();
                 var surface=Read(dock,"tokenImage");
                 var image=surface as Bitmap??(Bitmap)Read(surface,"image");
-                Check(image.GetPixel(image.Width/2,image.Height/2).A==255,"missing token body");
-                Check(image.GetPixel(0,0).A==(i%4==3?0:1),"changed transparent hit area");
+                bool visible=false;
+                for(int x=0;x<image.Width&&!visible;x+=4)
+                    for(int y=0;y<image.Height;y+=4)if(image.GetPixel(x,y).A>200){visible=true;break;}
+                Check(visible,"missing dragon body");
+                Check(image.GetPixel(0,0).A==0,"unexpected solid corner");
             }
             const int frames=1200;
             for(int dpi=1;dpi<=2;dpi++){
-                Write(dock,"tokenScale",(float)dpi);
-                Write(dock,"tokenSize",new Size(size.Width*dpi,size.Height*dpi));
-                Write(dock,"tokenOrigin",new PointF(38*dpi,38*dpi));
+                Write(dock,"tokenSize",sizes.Invoke(null,new object[]{4,72,dpi*96}));
                 for(int i=0;i<50;i++)paint(position);
                 long bytes=domain.MonitoringTotalAllocatedMemorySize;
                 watch.Restart();

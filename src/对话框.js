@@ -81,6 +81,7 @@ function bindDialog() {
     if(!e.repeat)$('#editSave').click();
   },true);
   modal.addEventListener('cancel',e=>{
+    if(modal.dataset.saving){e.preventDefault();return}
     if(editing){e.preventDefault();dismissDialog(true)}
   });
   modal.onclose=()=>{
@@ -108,7 +109,7 @@ function bindDialog() {
 
 // 点击关闭或按 Esc 时确认，点遮罩或收到退出请求时保留未保存的编辑。
 function dismissDialog(confirmDiscard=false){
-  if(editing?.saving)return;
+  if(modal.dataset.saving||editing?.saving)return;
   if(!editing||!editing.changed()){
     modal.close();
   }else if(confirmDiscard){
@@ -230,12 +231,15 @@ function showHelp(){
       ['回收站',`点侧栏顶部的 ${symbol('trash','回收站')} 打开回收站。点 ${symbol('restore','还原')} 还原条目。清空后可按 ${binding('undo')} 撤销。退出、切换文件或撤销记录失效后无法恢复。`]
     ]],
     ['悬浮窗口',[
-      ['主题',`点侧栏顶部的 ${symbol('palette','主题与悬浮')}。开启 ${ui('动态主题')} 后，海岸风景和悬浮团子随本地时间变色。关闭开关可恢复上次配色，点任一固定主题也能退出动态模式。`],
-      ['全屏避让',`${ui('主题与悬浮')} 中的 ${ui('全屏时自动隐藏')} 默认开启。同一屏幕的前台应用全屏时，窗口和团子隐藏，展开快捷键暂停。退出全屏或切回桌面后自动恢复。`],
-      ['移动',`拖动顶部横条 <span class="guideGrip" role="img" aria-label="移动栏"></span> 或团子 <svg class="guideDock" viewBox="0 0 54 44" aria-hidden="true"><use href="#dango"/></svg>，按 ${key('Esc')} 可取消拖动。双击顶部横条可收起。`],
+      ['主题',`点侧栏顶部的 ${symbol('palette','主题与悬浮')}。开启 ${ui('动态主题')} 后，海岸风景随本地时间变色。关闭开关可恢复上次配色，点任一固定主题也能退出动态模式。`],
+      ['收起样式',`在 ${ui('主题与悬浮')} 顶部点 ${ui('收起样式','cube')}，默认选龙泡泡，也可以选小人。点衣服换装，打开「小人管理」可导入 Spine 3.8 角色。两种样式的大小、帧率和待机开关独立保存。`],
+      ['小人互动','打开待机动画后，移入小人可播放互动。导入的小人可另设点击动作，再点一次就会跳过动作并展开。需完整显示衣饰时，在角色编辑中选择「全身显示」。'],
+      ['全屏避让',`${ui('主题与悬浮')} 中的 ${ui('全屏时自动隐藏')} 默认开启。同一屏幕的前台应用全屏时，窗口及悬浮角色隐藏，展开快捷键暂停。退出全屏或切回桌面后自动恢复。`],
+      ['移动',`拖动顶部横条 <span class="guideGrip" role="img" aria-label="移动栏"></span> 或小人、龙泡泡 <svg class="guideDock" viewBox="0 0 54 44" aria-hidden="true"><use href="#dragonGuide"/></svg>，按 ${key('Esc')} 可取消拖动。双击顶部横条可收起。`],
       ['贴边','拖到屏幕左侧、右侧或顶部，松手后窗口自动展开。点窗口外部即可收起。'],
-      ['任务栏','拖到任务栏上方松手，团子会沿任务栏活动。鼠标靠近时停下。'],
-      ['收起与展开',`点 ${ui('收起','dock')} 隐藏窗口，点团子展开。`+
+      ['任务栏','底边始终显示龙泡泡。拖到任务栏上方松手，移开鼠标即可行走。选择小人时，左、右和顶部按所选造型显示。'],
+      ['龙泡泡','眼睛会跟随鼠标，移入可让它抬手。右键交替播放「抱椒打盹」与「喷火喷嚏」，左键直接展开。关闭待机动画后仍可追踪鼠标和右键互动。'],
+      ['收起与展开',`点 ${ui('收起','dock')} 隐藏窗口，点龙泡泡或小人展开。`+
         (shortcuts.label('toggle')?`在其他应用中按 ${binding('toggle')} 也可切换。快捷键展开后可直接输入，正在编辑时保留当前内容。`:'全局快捷键未启用，可在侧栏「快捷键」中更改。')],
       ['退出',`在主界面连按两次 ${key('Esc')}，或点侧栏的 ${symbol('power','退出应用')}。按 ${key('Enter')} 确认退出，按 ${key('Esc')} 取消。`]
     ]],

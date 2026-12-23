@@ -17,14 +17,14 @@ internal static class DocumentEntryChecks
         var register=app.GetType("MarkdownAssociation",true).GetMethod("Register",Flags);
         var entries=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         Action<string,string,string> add=(path,key,value)=>entries.Add(path+"|"+key,value);
-        const string exe=@"D:\含空格 测试\团子备忘录.exe";
+        const string exe=@"D:\含空格 测试\记忆终端.exe";
         register.Invoke(null,new object[]{exe,add});
-        string name=entries[@"Software\Classes\Applications\团子备忘录.exe|FriendlyAppName"];
+        string name=entries[@"Software\Classes\Applications\记忆终端.exe|FriendlyAppName"];
         string capabilities=entries[@"Software\RegisteredApplications|"+name];
         string id=entries[capabilities+@"\FileAssociations|.md"];
         const string command="\""+exe+"\" \"%1\"";
         Check(entries[@"Software\Classes\"+id+@"\shell\open\command|"]==command,"ProgID command");
-        Check(entries[@"Software\Classes\Applications\团子备忘录.exe\shell\open\command|"]==command,"Open With command");
+        Check(entries[@"Software\Classes\Applications\记忆终端.exe\shell\open\command|"]==command,"Open With command");
         Check(entries.ContainsKey(@"Software\Classes\.md\OpenWithProgids|"+id),"Open With list");
         Check(!entries.ContainsKey(@"Software\Classes\.md|"),"must not set a default handler");
         foreach(var entry in entries.Keys) Check(entry.IndexOf("UserChoice",StringComparison.OrdinalIgnoreCase)<0,"UserChoice");

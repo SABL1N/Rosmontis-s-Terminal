@@ -19,7 +19,7 @@ internal static class Registry {
 }
 internal static class Program {
     public const string StorageId="SyntheticAutoBackupQA";
-    public const string Name="团子备忘录";
+    public const string Name="记忆终端";
     static int count;
     static void Check(bool ok,string message) {
         if(!ok)throw new Exception(message);

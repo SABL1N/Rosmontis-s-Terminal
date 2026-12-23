@@ -15,6 +15,7 @@ internal static class DesktopWeb
 {
     public sealed class Message
     {
+        public double[] alignment { get; set; }
         public int id { get; set; }
         public string tab { get; set; }
         public string cmd { get; set; }
@@ -24,13 +25,24 @@ internal static class DesktopWeb
     }
 
     // 每个窗口有独立队列。退出 WebView2 的回调后再处理命令，避免系统对话框嵌套消息循环。
-    public static void Listen(CoreWebView2 core,Control owner,Func<bool> closing,Action<Message> handle)
+    public static void Listen(CoreWebView2 core,Control owner,Func<bool> closing,Action<Message> handle,Action<int,string> receivePose=null)
     {
         var messages=new PageMessageQueue(owner,msg=>{
             if (!closing()&&!owner.IsDisposed) owner.BeginInvoke(new Action(()=>handle(msg)));
         });
         core.WebMessageReceived+=(sender,e)=>{
-            if (e.Source=="about:blank"&&!closing()) messages.Enqueue(e.WebMessageAsJson);
+            if (e.Source!="about:blank"||closing()) return;
+            string raw=e.WebMessageAsJson;
+            // 实时帧独立编号。文档窗口不接收骨骼数据，备忘录的保存队列仍按原顺序处理。
+            if(receivePose!=null && raw.StartsWith("\"pose17|",StringComparison.Ordinal)){
+                if(raw.Length>2400050)return;
+                string wire=e.TryGetWebMessageAsString();
+                int end=wire.IndexOf('|',7),number;
+                if(end>7&&end<22&&Int32.TryParse(wire.Substring(7,end-7),out number))
+                    receivePose(number,wire.Substring(end+1));
+                return;
+            }
+            messages.Enqueue(raw);
         };
     }
 

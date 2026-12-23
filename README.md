@@ -2,9 +2,6 @@
 
 <p align="center">Windows 贴边备忘录。展开记待办，收起后龙泡泡从屏幕边缘探出头。</p>
 
-> [!IMPORTANT]
-> 本分支目前只有介绍，代码仍为上游版本，暂无记忆终端安装包。
-
 <p align="center">
   <a href="https://github.com/SABL1N/Rosmontis-s-Terminal/releases"><strong>下载 Windows 版</strong></a> ·
   <a href="#下载与运行">运行说明</a> ·
@@ -65,3 +62,5 @@
 上游代码采用 [MIT 许可](https://github.com/AncientPot/DangoMemo/blob/main/LICENSE)，原版权声明为 `Copyright (c) 2026 AncientPot`。第三方组件、角色、贴图、图标和动画的使用范围依各自许可或授权确定。
 
 龙泡泡角色及相关素材版权归鹰角网络所有。
+
+[使用说明](docs/使用说明.md) · [开发说明](docs/开发说明.md) · [第三方许可](THIRD_PARTY_NOTICES.md)

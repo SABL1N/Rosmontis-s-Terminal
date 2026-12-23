@@ -32,7 +32,7 @@ internal static class FullscreenWindow
     public static bool IsForegroundFullscreen(Rectangle dockArea,bool hidden)
     {
         IntPtr window=GetForegroundWindow();
-        // Alt+Tab 切换时前台句柄可能短暂为空。此时不把已隐藏的团子闪回屏幕。
+        // Alt+Tab 切换时前台句柄可能短暂为空。此时不把已隐藏的悬浮角色闪回屏幕。
         if (window==IntPtr.Zero) return hidden;
         uint process;
         if (GetWindowThreadProcessId(window,out process)==0) return hidden;

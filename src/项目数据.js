@@ -1,5 +1,21 @@
 'use strict';
 
+// 主题和导入预览共享一套可选值，读取备份时复用同样的校验。
+const figureOptions = (() => {
+  const skins = Object.freeze({ collab: '联动皮', school: '校服', casual: '常服' });
+  const rates = Object.freeze([30, 60, 90, 120]);
+  const sizes = Object.freeze({
+    54: { label: '小', preview: 46 },
+    72: { label: '中', preview: 58 },
+    92: { label: '大', preview: 70 },
+  });
+  const local = id => typeof id === 'string' && /^m[0-9a-f]{32}$/.test(id);
+  const validSkin = id => typeof id === 'string' && (Object.hasOwn(skins, id) || local(id));
+  const validSize = value => Number.isInteger(value) && Object.hasOwn(sizes, value);
+  return Object.freeze({ skins, sizes, rates, local, validSkin, validSize });
+})();
+
+
 // 仅处理项目和记录数据，不依赖界面或桌面接口。
 const levels = ['inbox', ...Array.from({length:10},(_,i)=>'P'+i)];
 // JSON 中 open、done、archive 分别对应全部待办、正在进行、任务完成。
@@ -271,6 +287,15 @@ function parse(raw) {
   const overrides=shortcuts.read(data.shortcuts);
   if(Object.keys(overrides).length)result.shortcuts=overrides;
   if(appearance.valid(data.theme))result.theme=data.theme;
+  if (figureOptions.validSize(data.dragonSize)) result.dragonSize = data.dragonSize;
+  if (figureOptions.rates.includes(data.dragonFPS)) result.dragonFPS = data.dragonFPS;
+  if (data.dragonMotion === false) result.dragonMotion=false;
+  if (data.dockStyle === 'peek') result.dockStyle = 'peek';
+  if (figureOptions.validSkin(data.dockSkin) && data.dockSkin !== 'collab') result.dockSkin = data.dockSkin;
+  if (figureOptions.validSize(data.dockSize)) result.dockSize = data.dockSize;
+  if (figureOptions.rates.includes(data.dockFPS)) result.dockFPS = data.dockFPS;
+  if (data.dockStats === true) result.dockStats = true;
+  if(data.dockMotion===false)result.dockMotion=false;
   if(data.dynamicTheme===true)result.dynamicTheme=true;
   if(data.recentPrompts===true)result.recentPrompts=true;
   const pending=data.pendingEdit;
@@ -378,3 +403,4 @@ function appendProjects(db, backup, additions, newPrompts=promptsToImport(db.pro
   if (trash.length) db.trash.sort((a,b)=>b.removedAt-a.removedAt);
   return projectIds.get(backup.activeId);
 }
+

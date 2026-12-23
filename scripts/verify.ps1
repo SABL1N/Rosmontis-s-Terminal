@@ -12,7 +12,7 @@ $src = Join-Path $root 'src'
 $tests = Join-Path $src '测试'
 $qa = Join-Path $root '构建\验证'
 $release = Join-Path $root '发布'
-$exe = Join-Path $release '团子备忘录.exe'
+$exe = Join-Path $release '记忆终端.exe'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (!(Test-Path -LiteralPath $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
 if ($SdkPath) { $SdkPath = (Resolve-Path -LiteralPath $SdkPath).Path }
@@ -34,18 +34,21 @@ function Test-Release {
     if ($source -cnotmatch 'public const string Version\s*=\s*"(\d+\.\d+\.\d+)"') { throw '未找到程序版本号。' }
     $version = $Matches[1]
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
-    if ($info.ProductName -cne '团子备忘录' -or $info.FileDescription -cne '团子备忘录' -or
+    if ($info.ProductName -cne '记忆终端' -or $info.FileDescription -cne '记忆终端' -or
         $info.ProductVersion -cne $version -or $info.FileVersion -cne $version) {
-        throw "EXE 属性不符，预期团子备忘录 $version，实际为 $info"
+        throw "EXE 属性不符，预期记忆终端 $version，实际为 $info"
     }
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
-    $license = $assembly.GetManifestResourceStream('LICENSE')
-    if (!$license) { throw '程序缺少开源许可证。' }
-    try {
-        if ((Get-FileHash -InputStream $license).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root 'LICENSE')).Hash) {
-            throw '程序内嵌许可和仓库 LICENSE 不一致。'
-        }
-    } finally { $license.Dispose() }
+    foreach ($pair in @(@('WebView2.LICENSE.txt', 'licenses\WebView2-LICENSE.txt'), @('WebView2.NOTICE.txt', 'licenses\WebView2-NOTICE.txt'))) {
+        $embedded = $assembly.GetManifestResourceStream($pair[0])
+        if (!$embedded) { throw "程序缺少 $($pair[0])。" }
+        try {
+            if ((Get-FileHash -InputStream $embedded).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root $pair[1])).Hash) {
+                throw "$($pair[0]) 与仓库许可文件不一致。"
+            }
+        } finally { $embedded.Dispose() }
+    }
+    # 上游 MIT LICENSE 随发行包附上；改版 EXE 不再内嵌根许可文件。
     Write-Host "PASS $exe $version"
     return $assembly
 }

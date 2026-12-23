@@ -3,8 +3,12 @@
 /发布/
 /构建/
 /版本备份/
+/备份/
+/backups/
+/Models/
 *.json
 *.json.*
+*.memofigure
 *.bak
 *.backup
 *.local
@@ -13,6 +17,8 @@
 *.dmp
 *.user
 *.env
+*.tmp
+.env
 .env.*
 *.pfx
 *.pem
@@ -22,6 +28,7 @@
 **/EBWebView/
 **/WebView2/
 *.WebView2/
+*.exe.WebView2/
 bin/
 obj/
 *.exe

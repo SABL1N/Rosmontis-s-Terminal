@@ -270,7 +270,7 @@ function focusAfterExpand(fromTab){
     if(!modal.contains(document.activeElement))editing?.focus?.();
     return;
   }
-  // 点击团子应回到原来的界面，保留已打开的搜索、菜单和选择。
+  // 点击悬浮角色应回到原来的界面，保留已打开的搜索、菜单和选择。
   if(fromTab){
     if(root.classList.contains('drawer')||selected||!$menu.hidden)return;
     if(root.classList.contains('searching'))$search.focus({preventScroll:true});
