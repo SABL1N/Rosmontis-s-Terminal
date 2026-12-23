@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary
+# 按原样保留上游发布的文件及许可。
+/licenses/* -text -whitespace
+/src/codemirror.min.js -text linguist-vendored

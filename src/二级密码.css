@@ -1,0 +1,37 @@
+#dialog.vaultPasswordDialog{
+  width:min(384px,100% - 26px);padding:18px;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--rim) transparent;
+}
+.vaultPasswordDialog .dialogHead{margin-bottom:14px}
+.vaultPasswordDialog h2{font-size:17px}
+#vaultForm,#vaultQuestions{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#vaultForm{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+#vaultForm .field{margin-top:5px;height:38px;padding:7px 10px;font-size:14px;color:var(--ink)}
+#vaultForm .vaultNote{color:var(--muted);line-height:1.65}
+#vaultForm .vaultWarning{background:var(--danger-bg);color:var(--danger);border-radius:9px;padding:10px 12px;line-height:1.7}
+#vaultForm .vaultChallenge strong{display:block;margin-top:3px;color:var(--ink);font-size:14px}
+#vaultForm .vaultToggle{display:flex;gap:7px;align-items:center;cursor:pointer;justify-self:start;user-select:none}
+.vaultToggle input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
+.vaultToggle:has(:checked){color:var(--link)}
+#vaultForm .actions{margin-top:3px}
+#vaultForm .actions .link{margin-right:auto;margin-left:-5px}
+#vaultForm .btn{min-height:34px;height:auto;padding:6px 12px;white-space:normal}
+#vaultForm .vaultOptions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vaultForm>.link{justify-self:center}
+.vaultToggle:has(:focus-visible){background:var(--soft);border-radius:4px}
+.vaultPasswordDialog #toast{pointer-events:none}
+#vaultPrivacy{border-top:1px solid var(--line);margin-top:13px;padding-top:8px}
+#vaultPrivacy button{font-size:13px;color:var(--dim);justify-content:space-between;padding-inline:6px;width:calc(100% + 12px);margin:0 -6px;height:33px}
+#vaultPrivacy [aria-checked=true] .autoTrack{background:var(--accent)}
+#vaultPrivacy [aria-checked=true] .autoTrack::after{transform:translateX(14px);background:var(--on-accent)}
+#dialog:has(#resumeVault)>:not(#resumeVault,#toast,#hoverHint){display:none}
+#resumeVault{display:grid;gap:13px}
+#resumeVault .actions{margin:0}
+#resumeVault input{min-width:0;width:100%}
+@media(max-height:520px),(max-width:350px){
+  #dialog.vaultPasswordDialog{padding:12px 14px}
+  .vaultPasswordDialog .dialogHead{margin-bottom:9px}
+  #vaultForm,#vaultQuestions{gap:8px}
+  #vaultForm .field{height:34px;margin-top:3px}
+  #vaultForm .btn{padding-inline:9px}
+}

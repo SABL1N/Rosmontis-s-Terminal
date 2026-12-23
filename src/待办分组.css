@@ -1,0 +1,30 @@
+/* 分组设置沿用主界面的字段、按钮和优先级颜色。 */
+#dialog.taskGroupDialog{width:min(380px,100% - 26px);padding:18px}
+.taskGroupDialog .dialogHead{margin-bottom:14px}
+.taskGroupDialog .dialogHead h2{font-size:16px}
+.taskGroupModes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px;padding:3px;background:var(--section);border-radius:9px}
+.taskGroupModes button{height:29px;font-size:13px;color:var(--dim);border-radius:6px}
+.taskGroupModes [aria-pressed=true]{background:var(--field);color:var(--link);font-weight:600;box-shadow:0 1px 3px #19312c1a}
+#taskGroupFields,#taskGroupLevels{display:grid;min-height:104px;align-content:space-between}
+#taskGroupFields{grid-template-columns:minmax(0,1.8fr) minmax(78px,1fr);gap:12px 10px}
+#taskGroupFields label{min-width:0;font-size:13px;color:var(--dim)}
+#taskGroupFields .field{height:36px;margin-top:5px;padding:7px 9px;font-size:14px;color:var(--ink)}
+.taskGroupColors{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.taskGroupColors button{height:30px;min-width:0;position:relative;border-radius:6px}
+.taskGroupColors button::before{content:"";background:var(--tone);width:18px;height:18px;border-radius:50%}
+.taskGroupColors button[aria-pressed=true]::before{width:21px;height:21px}
+.taskGroupColors button .ico{position:absolute;color:white;stroke-width:2.8;visibility:hidden}
+.taskGroupColors button[aria-pressed=true] .ico{visibility:visible}
+#taskGroupLevels{grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;gap:9px 7px}
+#taskGroupLevels button{height:38px;gap:2px}
+#taskGroupLevels button[aria-pressed=true]{border-color:var(--tone)}
+#taskGroupForm .actions{margin-top:15px}
+#taskGroupForm .btn{height:32px;min-width:56px}
+#removeTaskGroup{font-size:13px;margin-right:auto}
+@media(max-width:340px),(max-height:345px){
+  #dialog.taskGroupDialog{padding:12px}
+  .taskGroupDialog .dialogHead,.taskGroupModes{margin-bottom:9px}
+  #taskGroupFields,.taskGroupColors,#taskGroupLevels{gap:6px}
+  .taskGroupColors{gap:0}
+  #taskGroupForm .actions{margin-top:9px}
+}

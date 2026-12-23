@@ -1,0 +1,38 @@
+/* 文档窗口的帮助和快捷键共用一个面板。标题、保存操作固定，正文单独滚动。 */
+#docSettings{
+  width:min(498px,100% - 24px);height:min(578px,100dvh - 26px);padding:0;overflow:hidden;
+  font-size:13px;--pad:clamp(12px,3vw,21px)
+}
+#docSettings[open],#docKeys{display:flex;flex-direction:column;min-height:0}
+#docSettings header{
+  display:flex;flex:none;align-items:center;justify-content:space-between;
+  padding:12px var(--pad);border-bottom:1px solid var(--hair)
+}
+#docSettings .guideTabs{margin:0;grid-template-columns:repeat(2,minmax(78px,1fr))}
+#docSettings .guideTabs [aria-pressed=true]{background:var(--field);color:var(--link);font-weight:600;box-shadow:0 1px 3px #274b3920}
+#docSettingsClose{margin-right:-6px}
+#docSettings :is(button,select):focus-visible{outline:none;background-color:var(--selected);color:var(--link)}
+#docSettings .guideBody{
+  flex:1;scrollbar-width:thin;scrollbar-color:var(--grip-color) transparent;
+  padding:0 calc(var(--pad) - 3px);scroll-padding-block:10px
+}
+#docSettings section{padding:13px 0}
+#docSettings section+section{border-top:1px solid var(--hair)}
+#docSettings h3{font-size:13px;color:var(--link);margin-bottom:5px;font-weight:600}
+#docGuide p{color:var(--dim);line-height:1.85;text-wrap:pretty}
+#docGuide p+p{margin-top:6px}
+#docGuide kbd{font-size:12px}
+#docKeys{flex:1}
+#docKeyHint{flex:none;padding:9px var(--pad);color:var(--muted);border-bottom:1px solid var(--hair)}
+#docKeyHint.invalid{color:var(--danger)}
+#docKeys select{
+  min-width:0;font:inherit;font-size:12px;border-radius:5px;padding:3px 5px;
+  color:var(--ink);background:var(--field);border:1px solid var(--line);cursor:pointer
+}
+#docKeys .binding{padding-inline:5px}
+#docKeys .binding.listening{background:var(--soft)}
+#docKeys .keyActions{padding:10px var(--pad)}
+@media(max-height:420px){
+  #docSettings header,#docKeys .keyActions{padding-block:6px}
+  #docKeyHint{padding-block:5px}
+}

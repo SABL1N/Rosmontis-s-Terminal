@@ -1,0 +1,60 @@
+#entryPreview{
+  position:fixed;z-index:11;pointer-events:none;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px 13px;
+  font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;
+  width:max-content;max-width:min(360px,100vw - 24px);max-height:min(178px,38dvh);overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;
+}
+#entryPreview code{background:var(--section);font-size:12px;padding:1px 4px;border-radius:4px}
+@media(prefers-reduced-motion:no-preference){
+  #entryPreview{animation:previewIn .1s ease-out}
+  @keyframes previewIn{from{opacity:0;transform:translateY(3px)}}
+}
+#main:not(.writing) #draftFind{display:none}
+#draftSearch{display:flex;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--line);padding:2px 5px 2px 10px;border-radius:8px;margin-bottom:7px}
+#draftSearch input{flex:1;min-width:0;font-size:13px}
+#draftSearch span,#clearDraft{font-size:12px;color:var(--muted)}
+#clearDraft{padding:1px 6px}
+#clearDraft:hover{color:var(--danger)}
+#draftSearch button{height:27px;width:27px}
+#draftSearch button:first-of-type .ico{transform:rotate(180deg)}
+#documentDraft .md-match{background:color-mix(in srgb,#ffd454 32%,var(--field));border-radius:3px}
+#documentDraft .md-hit{background:#ffc56b;color:#302104;border-radius:3px}
+#documentDraft .md-hit::selection{background:transparent}
+::highlight(cell-match){background-color:#ffcd5566}
+::highlight(cell-current){background-color:#ffbc49;color:#302104}
+#documentDraft :is(th,td).md-hit{background:color-mix(in srgb,#ffc56b 22%,var(--field));color:var(--ink)}
+.taskHeader.emptyGroup{min-height:27px}
+.taskHeader.emptyGroup .groupAdd{height:26px}
+.taskHeader.emptyGroup .badge{height:20px}
+#scopeBar{gap:3px;align-items:center}
+#chooseResults{margin-left:auto;flex:none}
+#scopeBar .scopes{max-width:100%;min-width:0;flex-wrap:wrap}
+#scopeBar .scopes button{white-space:nowrap}
+@media(max-width:680px){
+  #scopeBar .scopes button{padding-inline:7px;gap:4px;font-size:12px;min-height:27px}
+  #scopeBar .scopePrefix{display:none}
+  #scopeBar .matchCount{font-size:11px}
+  #chooseResults{width:28px}
+}
+@media(max-width:355px){
+  #scopeBar .scopes button{padding-inline:4px;gap:2px}
+  #scopeBar .matchCount{display:none}
+  .writing .tools button.icon{width:27px}
+}
+.pinText[aria-pressed=true],[data-act=sortTexts][aria-pressed=true]{color:var(--link);background:var(--selected)}
+.pinText[aria-pressed=true] .ico{fill:currentColor}
+[data-act=sortTexts]{margin-right:auto}
+@media(hover:hover){
+  .entry:not(:hover,:focus-within) .pinText[aria-pressed=false]{visibility:hidden}
+}
+#dialog.batchDialog .dialogBody{max-height:47vh;overflow:auto}
+#batchTargets{max-height:47dvh;overflow:auto;scrollbar-width:thin}
+#batchTargetFilter{margin-bottom:6px}
+#batchTargets .option{width:100%;justify-content:flex-start}
+#batchTargets .option bdi{min-width:0}
+#dialog .transferNote{font-size:12px;color:var(--dim);margin-bottom:8px}
+#dialog .leadStart{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);margin:0 5px 6px}
+#dialog .leadStart input{accent-color:var(--accent)}
+#dialog .leadStart .keyCombo{margin-left:auto}
+#dialog .transferNote:empty{display:none}

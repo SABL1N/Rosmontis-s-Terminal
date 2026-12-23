@@ -1,0 +1,147 @@
+/* 主、侧栏和主题预览共用一幅海岸。时段隐藏的景物不播放动画。 */
+.coastView .skyOrb{transform:translate(var(--sun-x),var(--sun-y))}
+.coastView .towerStone{opacity:.8}
+.coastView .fullOrb{r:var(--sun-r)}
+.coastView .seaReflection{transform:translateX(var(--sun-x));opacity:.68}
+.coastView :is(.onlyDawn,.onlyMorning,.onlyNoon,.onlyAfternoon,.onlySunset,.onlyEvening,.onlyNight,.nightLight,.afterDark,.fireflies,.ships,.sleepEyes){display:none}
+[data-period=dawn] .onlyDawn,[data-period=morning] .onlyMorning,
+[data-period=noon] .onlyNoon,[data-period=afternoon] .onlyAfternoon,
+[data-period=sunset] .onlySunset,[data-period=evening] .onlyEvening,
+[data-period=night] .onlyNight,:is([data-period=evening],[data-period=night]) :is(.afterDark,.fireflies),
+:is([data-period=dawn],[data-period=sunset],[data-period=evening],[data-period=night]) .nightLight,
+:is([data-period=morning],[data-period=noon],[data-period=afternoon]) .ships,
+[data-period=night] .sleepEyes,:is([data-period=dawn],[data-period=noon],[data-period=evening]) .friendLittle .sleepEyes{display:inline}
+[data-period=evening] .fullOrb,[data-period=night] .awakeEyes,
+:is([data-period=dawn],[data-period=noon],[data-period=evening]) .friendLittle .awakeEyes,
+:is([data-period=evening],[data-period=night]) :is(.breeze,.flowerDots,.seaBirds,.bayMist){display:none}
+.coastView .seaClouds{opacity:.52}
+:is([data-period=evening],[data-period=night]) .skyOrb ellipse{opacity:.35}
+[data-period=noon] .seaBirds{transform:translate(86px,-7px)}
+[data-period=afternoon] .seaBirds{transform:translate(-55px,-4px)}
+[data-period=sunset] .seaBirds{transform:translate(-46px,-14px)}
+[data-period=evening] .seaStars{opacity:.67}
+[data-period=night] .friendLittle{translate:6px 0}
+.coastView :is(.friendMain,.friendLittle){transform-origin:0 0}
+
+/* 保留脚底锚点。小跳起落时先压低身体，离地后再舒展。 */
+@keyframes coastBreathe{
+  0%,12%,90%,100%{transform:none}
+  50%{transform:scaleY(1.035)}
+}
+@keyframes coastBlink{
+  0%,40%,44%,93%,97%,100%{transform:scaleY(1)}
+  42%,95%{transform:scaleY(.07)}
+}
+@keyframes coastStretch{
+  0%,45%,85%,100%{transform:scale(1,1)}
+  53%{transform:scale(1.025,.94)}
+  67%{transform:scale(.955,1.12)}
+}
+@keyframes coastHop{
+  0%,47%,69%,100%{transform:none}
+  51%{transform:scale(1.1,.87)}
+  54%{transform:translateY(-5px) scale(.95,1.05);animation-timing-function:ease-out}
+  58%{transform:translateY(-13px);animation-timing-function:ease-in}
+  62%{transform:scale(1.1,.88)}
+  65%{transform:scale(.98,1.04)}
+}
+@keyframes coastNap{0%,100%{transform:scale(1.07,.85)}50%{transform:scale(1.04,.91)}}
+@keyframes coastLook{0%,22%,68%,100%{transform:none}32%,58%{transform:translate(2px,-2px)}}
+@keyframes coastDrift{to{transform:translateX(26px)}}
+@keyframes coastBirds{to{translate:19px -5px}}
+@keyframes coastSail{from{transform:translateX(-16px)}to{transform:translateX(13px)}}
+@keyframes coastSea{from{transform:translateX(-5px);opacity:.38}to{transform:translateX(6px);opacity:.9}}
+@keyframes coastSweep{0%,100%{transform:rotate(-7deg);opacity:.12}50%{transform:rotate(6deg);opacity:.56}}
+@keyframes coastShimmer{from{opacity:.42}to{opacity:1}}
+@keyframes coastFly{from{opacity:.2;transform:translate(-4px,3px)}to{opacity:1;transform:translate(5px,-6px)}}
+@keyframes coastMeteor{
+  0%,74%{opacity:0;transform:translate(58px,-28px)}
+  77%{opacity:.94}
+  83%,100%{opacity:0;transform:translate(-8px,4px)}
+}
+@keyframes coastFlutter{
+  0%,100%{transform:translate(14px,-6px) rotate(14deg)}
+  36%{transform:translate(-8px,-21px) rotate(-22deg)}
+  68%{transform:translate(-6px,2px) rotate(-9deg)}
+}
+@keyframes coastWings{to{transform:scaleX(.36)}}
+@keyframes coastSway{from{transform:skewX(-5deg)}to{transform:skewX(7deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .coastView .friendMain{animation:coastBreathe 4.1s ease-in-out infinite}
+  .coastView .friendLittle{animation:coastBreathe 3.5s -.8s ease-in-out infinite}
+  .coastView .blink{animation:coastBlink 6s ease-in-out infinite}
+  .coastView .friendLittle .blink{animation-delay:-1.7s}
+  .coastView .gaze{animation:coastLook 7s ease-in-out infinite}
+  [data-period=dawn] .friendMain{animation:coastStretch 8s ease-in-out infinite}
+  [data-period=morning] .friendLittle{animation:coastHop 5s -1s ease-in-out infinite}
+  :is([data-period=noon],[data-period=evening]) .friendLittle,[data-period=night] :is(.friendMain,.friendLittle){animation:coastNap 4.7s ease-in-out infinite}
+  [data-period=night] :is(.gaze,.blink),
+  :is([data-period=noon],[data-period=dawn],[data-period=evening]) .friendLittle .blink{animation:none}
+  [data-period=night] .friendLittle{animation-delay:-2s}
+  [data-period=sunset] .gaze{animation-duration:10s}
+  [data-period=sunset] .friendLittle{translate:5px 0}
+  [data-period=dawn] .mistTrail{animation:coastDrift 9s ease-in-out infinite alternate}
+  :is([data-period=noon],[data-period=sunset]) .seaClouds{animation:coastDrift 21s ease-in-out infinite alternate}
+  .coastView .seaBirds{animation:coastBirds 12s ease-in-out infinite alternate}
+  :is([data-period=morning],[data-period=noon],[data-period=afternoon]) .ships{animation:coastSail 13s ease-in-out infinite alternate}
+  .coastView .seaWaves{animation:coastSea 3.4s ease-in-out infinite alternate}
+  :is([data-period=dawn],[data-period=sunset],[data-period=evening],[data-period=night]) .beacon{animation:coastSweep 6s ease-in-out infinite}
+  :is([data-period=evening],[data-period=night]) :is(.seaStars,.lantern){animation:coastShimmer 3s ease-in-out infinite alternate}
+  :is([data-period=evening],[data-period=night]) .flyLeft{animation:coastFly 3.1s ease-in-out infinite alternate}
+  :is([data-period=evening],[data-period=night]) .flyRight{animation:coastFly 2.3s -2s ease-in-out infinite alternate-reverse}
+  [data-period=night] .nightStreak{opacity:0;animation:coastMeteor 21s -13s linear infinite}
+  [data-period=afternoon] .butterfly{animation:coastFlutter 7s ease-in-out infinite}
+  [data-period=afternoon] .wings{animation:coastWings .42s ease-in-out infinite alternate}
+  .coastView .breeze{transform-origin:0 160px;animation:coastSway 3s ease-in-out infinite alternate}
+  :is([data-period=evening],[data-period=night]) :is(.breeze,.seaBirds){animation:none}
+  :is(#panorama,#scenery>svg):not(.inView)>.coastView *,#dynamicTheme[aria-checked=false] .coastView *{animation-play-state:paused}
+  html[data-theme=dynamic]:has(#dialog[open]) :is(#panorama,#scenery) .coastView *{animation-play-state:paused}
+  .pageHidden .coastView *{animation-play-state:paused!important}
+  #coastTemplate *{animation:none}
+}
+
+/* 选择器里的海岸缩略图只显示当前时段，开关和六张固定主题卡片各自独立。 */
+#dynamicTheme{
+  display:flex;width:100%;height:68px;padding:0 12px;margin-bottom:12px;gap:8px;
+  border:1px solid var(--line);border-radius:10px;background:var(--canvas);color:var(--ink);
+  text-align:left;overflow:hidden;justify-content:space-between;
+}
+#dynamicTheme:hover{border-color:var(--rim)}
+.autoText{font-size:14px;font-weight:600;line-height:1.5;white-space:nowrap}
+#dynamicInfo{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+#dynamicTheme svg{height:100%;flex:1;min-width:0;mask-image:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent)}
+.autoTrack{
+  display:flex;align-items:center;flex:none;width:34px;height:20px;border-radius:10px;
+  background:color-mix(in srgb,var(--icon) 55%,var(--surface));padding:3px;
+}
+.autoTrack::after{content:"";width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002;transition:transform .16s ease-out}
+.themePicker [aria-checked=true] .autoTrack{background:var(--accent)}
+.themePicker [aria-checked=true] .autoTrack::after{transform:translateX(14px);background:var(--on-accent)}
+#hideOnFullscreen{
+  width:100%;height:36px;justify-content:space-between;margin-top:12px;padding:0 13px;
+  font-size:14px;color:var(--ink);background:var(--section)
+}
+#hideOnFullscreen:hover{background:var(--hover)}
+@media(max-height:620px){
+  #dynamicTheme{height:54px;margin-bottom:8px}
+  #hideOnFullscreen{height:32px;margin-top:8px}
+  .themeDialog .themeGrid{gap:8px}
+  .themeDialog .themeOption svg.sample{height:clamp(32px,calc((100dvh - 325px)/3),80px)}
+  .themeDialog .themeOption .caption{min-height:28px}
+}
+@media(max-height:375px){
+  #dynamicTheme{height:44px}
+  .autoText,#hideOnFullscreen{font-size:13px}
+  #dynamicInfo{font-size:11px;margin-top:0}
+}
+@media(max-width:315px){
+  #dynamicTheme{padding:0 9px;gap:4px}
+  #hideOnFullscreen{padding:0 10px}
+  #dynamicInfo{font-size:11px}
+}
+@media(max-height:470px){
+  .themeDialog .themeOption svg.sample{height:clamp(27px,calc((100dvh - 219px)/3),45px)}
+}
+@media(max-width:265px){#dynamicTheme svg{display:none}}
+@media(max-width:880px){#app:not(.drawer) #scenery .coastView *{animation-play-state:paused}}
+@media(prefers-reduced-motion:reduce){.autoTrack::after{transition:none}}

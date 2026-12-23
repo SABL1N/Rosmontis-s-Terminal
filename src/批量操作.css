@@ -1,0 +1,19 @@
+/* 全选与全不选共用位置，窄屏不挤占合并复制按钮。 */
+#batch :is(#pickAll,#pickNone){margin-left:auto;min-width:3.7em}
+#picked{overflow:hidden;text-overflow:ellipsis}
+#dialog.batchDialog{width:min(336px,100% - 26px);padding:13px}
+.batchDialog .dialogHead{margin:2px 5px 10px}
+.batchDialog .dialogHead h2{font-size:16px}
+.batchDialog .option{height:38px}
+.batchDialog .option .keyCombo{margin-left:auto;color:var(--muted)}
+.batchDialog .option:not(.red) .ico{color:var(--icon)}
+.batchDialog :is(.option,.pChoice):focus-visible{background:var(--selected);color:var(--link)}
+#batchGroups.taskChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#batchGroups :is([data-level="inbox"],[data-level^="g-"]){grid-column:1/-1;padding-inline:8px}
+#leadList{max-height:min(48dvh,360px);overflow:auto;scrollbar-width:thin}
+#leadList p{padding:8px 10px 3px;color:var(--muted);font-size:12px}
+#findLead{padding:7px 10px;font-size:14px;margin-bottom:6px}
+@media(max-width:380px){
+  #batch :is(#pickAll,#pickNone){min-width:3.3em}
+  #batch .link{padding-inline:3px}
+}

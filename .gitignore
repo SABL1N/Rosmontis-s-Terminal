@@ -1,0 +1,44 @@
+# 本地运行数据、备份和历史验证
+/.workspace/
+/发布/
+/构建/
+/版本备份/
+*.json
+*.json.*
+*.bak
+*.backup
+*.local
+*.reg
+*.log
+*.dmp
+*.user
+*.env
+.env.*
+*.pfx
+*.pem
+*.key
+
+# WebView2、编译和打包结果
+**/EBWebView/
+**/WebView2/
+*.WebView2/
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.nupkg
+
+# 测试缓存和编辑器设置
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

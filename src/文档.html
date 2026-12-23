@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://memo-image.invalid; base-uri 'none'; form-action 'none'">
+<title>团子备忘录 · Markdown</title>
+<link rel="stylesheet" href="界面.css">
+<link rel="stylesheet" href="图片引用.css">
+<link rel="stylesheet" href="主题.css">
+<link rel="stylesheet" href="文档.css">
+<link rel="stylesheet" href="文档语法.css">
+<link rel="stylesheet" href="文档设置.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+<defs>
+  <path id="i-close" d="M6 6l12 12M6 18 18 6"/>
+  <path id="i-minus" d="M5 12h14"/>
+  <path id="i-plus" d="M5 12h14M12 5v14"/>
+  <path id="i-down" d="m6 9 6 6 6-6"/>
+  <path id="i-tick" d="m4 12 5 5L20 6"/>
+  <g id="i-search"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></g>
+  <g id="i-panel"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 4v16M5.5 8h.7m-.7 4h.7"/></g>
+  <g id="i-copy"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2.3"/><path d="M15 5.8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.8"/></g>
+  <path id="i-folder" d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/>
+  <path id="i-save" d="M14.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5L14.5 3ZM7.5 3v6h8V4M7 21v-7h10v7"/>
+  <path id="i-saveAs" d="M11 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.5L20 8.5V10M7.5 3v6h7V3M13 21l.8-3.6 6.2-6.2 2.8 2.8-6.2 6.2-3.6.8Z"/>
+  <g id="i-image"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 14-5-4L5 20"/></g>
+  <g id="i-help"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5C12.2 12.1 12 12.7 12 14M12 17h.01"/></g>
+</defs>
+</svg>
+<header id="toolbar">
+  <button id="toggleOutline" aria-label="大纲" aria-expanded="false" aria-controls="outline" data-tip="文档大纲" disabled><span data-icon="panel"></span><span>大纲</span></button>
+  <div id="fileTools">
+    <button id="openDocument" data-tip="打开文档" aria-label="打开" aria-keyshortcuts="Control+O"><span data-icon="folder"></span><span>打开</span></button>
+    <button id="saveDocument" data-tip="保存" aria-label="保存" aria-keyshortcuts="Control+S" disabled><span data-icon="save"></span><span>保存</span></button>
+    <button id="saveCopy" data-tip="另存为" aria-label="另存为" aria-keyshortcuts="Control+Shift+S" disabled><span data-icon="saveAs"></span><span>另存为</span></button>
+  </div>
+  <div id="viewTools">
+    <button id="insertPhoto" class="icon" aria-label="插入本地图片" data-icon="image" disabled></button>
+    <button id="showFind" class="icon" aria-label="查找" aria-keyshortcuts="Control+F" disabled data-icon="search"></button>
+    <div id="textSize">
+      <button id="smaller" class="icon" aria-label="缩小字号" data-icon="minus"></button>
+      <button id="resetZoom" aria-label="恢复默认字号" data-tip aria-keyshortcuts="Control+0">100%</button>
+      <button id="larger" class="icon" aria-label="放大字号" data-icon="plus"></button>
+    </div>
+    <button id="docHelp" class="icon" aria-label="使用说明与快捷键" data-icon="help"></button>
+  </div>
+  <div id="findBar" hidden role="search">
+    <label><span data-icon="search"></span><input id="findText" aria-label="搜索当前文档内容" placeholder="搜索当前文档内容" spellcheck="false" autocomplete="off"><span id="matches" role="status"></span></label>
+    <button id="previousHit" class="icon" aria-label="上一处" aria-keyshortcuts="Shift+Enter" data-icon="down"></button>
+    <button id="nextHit" class="icon" aria-label="下一处" aria-keyshortcuts="Enter" data-icon="down"></button>
+    <button id="leaveFind" class="icon" aria-label="关闭查找" aria-keyshortcuts="Escape" data-icon="close"></button>
+  </div>
+</header>
+<nav id="tabStrip" aria-label="打开的文档" hidden>
+  <button id="tabsLeft" class="icon" aria-label="向左滚动标签" data-icon="down" hidden></button>
+  <div id="tabs" role="tablist" aria-label="Markdown 文档"></div>
+  <button id="tabsRight" class="icon" aria-label="向右滚动标签" data-icon="down" hidden></button>
+</nav>
+<div id="workspace">
+  <nav id="outline" hidden aria-label="文档大纲">
+    <h2>文档大纲</h2>
+    <div id="headings"></div>
+  </nav>
+  <main id="editor" class="markdownEditor"></main>
+  <div id="problem" role="status" hidden><h2>无法打开文档</h2><p></p><button class="btn" id="retry">重试</button></div>
+</div>
+<footer id="status">
+  <span id="words"></span>
+  <button id="externalChange" class="link" hidden></button>
+  <button id="returnTable" class="link" hidden data-tip aria-label="返回表格" aria-keyshortcuts="Escape">返回表格</button>
+  <span id="plain" hidden>大文件 · 简化显示</span>
+  <div id="fileInfo">
+    <span id="encoding"></span>
+    <span id="newline"></span>
+    <span id="state" role="status"></span>
+  </div>
+</footer>
+<dialog id="comparison" aria-labelledby="compareTitle">
+  <h2 id="compareTitle">原文件已更改</h2>
+  <div class="comparePanes">
+    <section>当前编辑<pre id="mine" tabindex="0" aria-label="当前编辑"></pre></section>
+    <section>磁盘文件<pre id="theirs" tabindex="0" aria-label="磁盘文件"></pre></section>
+  </div>
+  <div class="actions">
+    <button id="keepChanges" class="btn" autofocus>继续编辑</button>
+    <button id="loadChanges" class="btn">重新加载</button>
+    <button id="saveChangesAs" class="btn primary">另存为</button>
+  </div>
+</dialog>
+<dialog id="promptBox" aria-labelledby="question" aria-describedby="detail">
+  <h2 id="question"></h2>
+  <p id="detail"></p>
+  <div class="actions"></div>
+</dialog>
+<dialog id="photoViewer" aria-label="查看大图">
+  <header>
+    <bdi id="photoName" class="truncate"></bdi>
+    <button id="photoCopy" class="icon" aria-label="复制图片" aria-keyshortcuts="Control+C" data-icon="copy"></button>
+    <button id="photoFolder" class="link"><span data-icon="folder"></span>打开目录</button>
+    <button id="photoClose" class="link" aria-label="关闭大图" autofocus>关闭</button>
+  </header>
+  <div id="photoStage"><img alt="" draggable="false" hidden><span id="photoStatus" role="status"></span></div>
+  <div id="photoTools">
+    <button id="photoPrev" class="icon" aria-label="上一张" data-icon="down"></button>
+    <button id="photoSmaller" class="icon" aria-label="缩小" data-icon="minus"></button>
+    <button id="photoScale" data-tip aria-label="适应窗口"></button>
+    <button id="photoLarger" class="icon" aria-label="放大" data-icon="plus"></button>
+    <button id="photoNext" class="icon" aria-label="下一张" data-icon="down"></button>
+  </div>
+</dialog>
+<div id="hoverHint" role="tooltip" aria-hidden="true"><span class="hintLabel"></span><span class="hintDetail"></span></div>
+<div id="toast" role="status" inert></div>
+<script src="codemirror.min.js"></script>
+<script src="图片引用.js"></script>
+<script src="文档语法.js"></script>
+<script src="文档表格.js"></script>
+<script src="Markdown编辑器.js"></script>
+<script src="操作反馈.js"></script>
+<script src="文档标签.js"></script>
+<script src="文档查找.js"></script>
+<script src="文档设置.js"></script>
+<script src="主题配色.js"></script>
+<script src="文档.js"></script>
+</body>
+</html>

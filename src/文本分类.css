@@ -1,0 +1,19 @@
+/* 文本与账密共用分类控件。未创建分类时只显示一行操作，未分类始终在末尾。 */
+:is(.credentials,.prompts){position:relative}
+:is(.credentials,.prompts).insertBefore:after{top:-7px}
+:is(.credentials,.prompts).insertAfter:after{bottom:-7px}
+:is(.vaultTools,.textTools){display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px;min-height:28px;margin-bottom:-4px}
+:is(.vaultTools,.textTools) .link{gap:4px}
+:is(.credentials,.prompts) .resultBar .link:first-child,:is(.vaultTools,.textTools) .link:first-child{margin-right:auto;color:var(--dim)}
+:is(.credentials,.prompts) .resultBar .link:first-child{margin-left:-6px}
+:is(.vaultHeader,.textHeader) .fold{color:var(--link)}
+:is(.vaultHeader,.textHeader) .fold:hover{color:var(--accent)}
+:is(.vaultHeader,.textHeader) div.fold{padding-left:14px}
+:is(.vaultHeader,.textHeader).movable .fold{touch-action:none}
+:is(.vaultHeader,.textHeader) .icon{height:29px;width:33px}
+:is(.vaultHeader,.textHeader) .icon .ico{width:16px;height:16px}
+:is(.vaultHeader,.textHeader) :is([data-act=editGroup],[data-act=editTextGroup]) .ico{width:14px;height:14px}
+.groupChoice{display:flex;align-items:center;gap:9px;min-width:0;flex:1;white-space:nowrap;font-size:13px;color:var(--dim)}
+.groupChoice select.field{min-width:0;max-width:185px;height:33px;font:inherit;color:var(--ink);padding:0 8px;cursor:pointer;outline:none;text-overflow:ellipsis}
+#removeGroup{margin-right:auto;font-size:13px}
+.vaultEmpty{padding:21px 12px;text-align:center;font-size:13px;color:var(--muted)}

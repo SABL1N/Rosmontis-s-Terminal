@@ -1,0 +1,70 @@
+/* 文档代码块配色。文字装饰不改变编辑位置或行高。 */
+.markdownEditor{
+  --code-keyword:#98407a;--code-value:#965014;--code-call:#4255a3;
+  --code-string:#14694f;--code-comment:var(--dim);--code-key:#13677d
+}
+:root:is([data-theme="midnight"],[data-theme="graphite"],[data-period="evening"],[data-period="night"]) .markdownEditor{
+  --code-keyword:#edacd9;--code-value:#f2bd86;--code-call:#b8caff;
+  --code-string:#a7d9b3;--code-comment:var(--dim);--code-key:#8ed3e8
+}
+.syntax-keyword{color:var(--code-keyword)}
+.syntax-value{color:var(--code-value)}
+.syntax-call{color:var(--code-call)}
+.syntax-string{color:var(--code-string)}
+.syntax-comment{color:var(--code-comment)}
+.syntax-key{color:var(--code-key)}
+
+/* 选择手柄位于表格外侧，出现与消失不改变列宽、行高或文档位置。 */
+#editor .md-table{position:relative;margin-inline:-16px;padding:16px 16px 20px}
+#editor .md-table :is(th,td){height:calc(1lh + .8em + 1px)}
+#editor .md-table :is(th,td:first-child){position:relative}
+#editor .md-grip{
+  position:absolute;z-index:1;display:flex;border-radius:0;background:var(--field);cursor:grab
+}
+#editor .md-grip.md-dragging{cursor:grabbing}
+#editor .md-grip.md-dragging::after{opacity:1;background:var(--accent)}
+#editor .md-row-handle{top:-1px;left:-17px;height:calc(100% + 2px);width:16px;transform:translateX(var(--table-shift,0px))}
+#editor .md-col-handle{left:0;top:-16px;width:100%;height:15px}
+#editor .md-table:hover .md-grip::after,#editor .md-grip[aria-pressed=true]::after{opacity:1}
+#editor .md-grip::after{
+  content:"";border-radius:8px;background:var(--rim);opacity:0;
+  transition:width .12s ease,height .12s ease,background-color .12s ease,opacity .12s ease
+}
+#editor .md-row-handle::after{width:4px;height:16px}
+#editor .md-col-handle::after{height:4px;width:20px}
+#editor .md-grip:is(:hover,[aria-pressed=true])::after{background:var(--accent)}
+#editor .md-row-handle:is(:hover,[aria-pressed=true])::after{height:calc(100% - 6px)}
+#editor .md-col-handle:is(:hover,[aria-pressed=true])::after{width:calc(100% - 6px)}
+#editor .md-table .md-picked{background-color:var(--selected)}
+
+/* 未选中时只在末尾提供追加入口，选中后在手柄的两端显示插入位置。 */
+#editor .md-add{
+  position:absolute;z-index:2;width:16px;height:16px;border-radius:5px;
+  color:var(--link);background:var(--field);transition:opacity .12s ease,background-color .12s ease
+}
+#editor .md-add .ico{width:14px;height:14px;stroke-width:2}
+#editor .md-add:is(:hover,:focus-visible){background:var(--selected)}
+#editor .md-add-row{left:50%;bottom:2px;transform:translateX(calc(var(--table-shift,0px) - 50%))}
+#editor .md-add-col{right:-17px;top:50%;transform:translateY(-50%)}
+@media (hover:hover){
+  #editor .md-table:not(:hover) :is(.md-add-row,.md-add-col){opacity:0}
+}
+#editor .md-table:has(.md-picked) :is(.md-add-row,.md-add-col){display:none}
+#editor .md-picked .md-add{background:var(--soft)}
+#editor .md-picked .md-add:hover{background:var(--accent);color:var(--on-accent)}
+#editor .md-picked .md-add[data-axis=row]{left:-17px;transform:translateX(var(--table-shift,0px))}
+#editor .md-picked .md-add[data-axis=col]{top:-16px}
+#editor .md-insert-before[data-axis=row]{top:-8px}
+#editor .md-insert-after[data-axis=row]{bottom:-8px}
+#editor .md-insert-before[data-axis=col]{left:-8px}
+#editor .md-insert-after[data-axis=col]{right:-8px}
+#editor .md-table .editing{scroll-margin:18px 16px 20px}
+#editor .md-table-source{
+  position:absolute;right:16px;bottom:1px;height:18px;padding:0 6px;
+  transform:translateX(var(--table-shift,0px));border-radius:5px;line-height:1;
+  font-size:12px;color:var(--dim);background:var(--section)
+}
+#editor .md-table-source:is(:hover,:focus-visible){background:var(--selected);color:var(--link)}
+@media(hover:hover){
+  #editor .md-table:not(:hover,:focus-within) .md-table-source{opacity:0}
+}

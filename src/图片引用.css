@@ -1,0 +1,79 @@
+/* 插图与本地引用 */
+.md-drop-marker{position:fixed;z-index:16;pointer-events:none;background:var(--accent);border-radius:2px}
+#captureImage{width:30px;height:var(--field-height);margin-inline:-2px}
+.edit .dialogHead h2{margin-right:auto}
+.edit #editImage{margin:-4px 0}
+.md-photo{
+  position:relative;display:inline-block;vertical-align:middle;max-width:100%;
+  margin-block:4px;line-height:0;user-select:none;white-space:normal;touch-action:none;
+}
+.photoPreview{
+  display:flex;max-width:100%;overflow:hidden;
+  align-items:center;justify-content:center;border-radius:8px;
+  background:var(--soft);box-shadow:0 0 0 1px var(--line);
+}
+.photoZoom{
+  /* 在小图上按比例缩小，给四角拖动和图片中央留出空间。 */
+  position:absolute;z-index:1;top:min(8px,14%);right:min(8px,14%);
+  width:min(24px,33%);max-height:72%;aspect-ratio:1;border-radius:26%;
+  color:var(--ink);background:color-mix(in srgb,var(--surface) 94%,transparent);
+  box-shadow:0 1px 5px #101c2333,0 0 0 1px #101c2314;
+  transition:opacity .12s ease,background-color .12s ease;
+}
+.photoZoom .ico{width:64%;height:64%;stroke-width:2}
+.photoZoom:is(:hover,:focus-visible){background:var(--field);color:var(--link)}
+.md-photo:has(img[hidden]) .photoZoom{display:none}
+@media(hover:hover){
+  .md-photo:not(:hover) .photoZoom:not(:focus-visible){opacity:.76}
+}
+.md-photo.resizing .photoZoom{opacity:0;pointer-events:none;transition:none}
+.photoPreview img{display:block;max-width:100%;max-height:min(210px,30dvh);height:auto;object-fit:contain}
+.md-photo.resized:has(img:not([hidden])){width:var(--photo-width)}
+.md-photo.resized .photoPreview:has(img:not([hidden])),.md-photo.resized img{width:100%;max-height:none}
+.photoPreview img{cursor:inherit}
+.photoPreview:has(img:not([hidden])){cursor:grab}
+.md-photo.md-dragging{opacity:.6}
+.md-photo.md-dragging .photoPreview{cursor:grabbing}
+.photoNotice{color:var(--dim);font-size:13px;line-height:20px;padding:10px 14px}
+.photoPreview:has(.photoChoose:not([hidden])){flex-wrap:wrap;padding-right:5px;cursor:default}
+.photoChoose{color:var(--link);padding:0 6px;line-height:24px;font-size:13px}
+.photoFallback{width:min(368px,100% - 26px);padding:18px}
+.photoFallback h2{font-size:16px}
+.photoFallback p{margin:10px 0 16px;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.photoFallback .actions{margin-top:0;gap:7px}
+.photoFallback .actions button{height:32px;padding:0 9px;font-size:13px}
+.md-inline-photo:not(.resized){max-width:min(100%,32cqw,176px)}
+.md-inline-photo:not(.resized) .photoPreview img{max-width:min(32cqw,176px);max-height:120px}
+.md-inline-photo.resized{max-width:min(100%,85cqw)}
+.md-inline-photo .photoNotice{padding:5px 8px}
+
+/* 查看器独占应用窗口，文件名让位给目录和关闭按钮。 */
+#photoViewer{
+  padding:0;margin:auto;width:100%;height:100dvh;max-width:none;max-height:none;
+  overflow:hidden;border:0;border-radius:0;background:var(--surface);
+}
+#photoViewer[open]{display:flex;flex-direction:column}
+#photoViewer header,#photoTools{display:flex;align-items:center;flex:none;min-height:46px;gap:8px;padding:4px 8px}
+#photoName{flex:1;font-size:13px;font-weight:500;margin-left:5px}
+#photoViewer header button{height:30px;font-size:13px;gap:5px}
+#photoClose{padding-inline:9px;background:transparent}
+#photoClose:hover{background:var(--section)}
+#photoFolder .ico{width:16px;height:16px}
+#photoStage{
+  flex:1;position:relative;min-height:0;overflow:hidden;display:grid;place-items:center;
+  background:#171b1e;color:#d7dce0;touch-action:none;user-select:none;
+}
+#photoStage.pannable{cursor:grab}
+#photoStage.pannable:active{cursor:grabbing}
+#photoStage img{position:absolute;top:50%;left:50%;max-width:none;max-height:none;pointer-events:none}
+#photoTools{justify-content:center}
+#photoScale{min-width:58px;height:32px;font-size:13px;font-variant-numeric:tabular-nums}
+#photoPrev{margin-right:auto}
+#photoNext{margin-left:auto}
+#photoPrev .ico{transform:rotate(90deg)}
+#photoNext .ico{transform:rotate(-90deg)}
+#photoViewer #toast{bottom:55px}
+@media(max-width:350px){
+  .writing #draftStatus:not(.warning){display:none}
+  #photoTools{gap:2px}
+}

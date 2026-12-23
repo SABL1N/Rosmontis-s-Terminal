@@ -1,0 +1,193 @@
+/* 主窗口、侧栏和主题缩略图共用同一套颜色。 */
+:root,[data-theme="forest"]{
+  --ink:#293630;--muted:#586960;--icon:#61756b;--accent:#16815e;--link:#12654b;
+  --canvas:#eff2ef;--surface:#f8faf8;--field:#fbfcfa;--section:#e7eeea;--rail:#e8efe9;
+  --line:#d4ded7;--hair:#e1e8e3;--hover:#eaf1ec;--selected:#d5ebdf;
+  --rim:#c4d3ca;--dango:#b9dcac;--dango-line:#64836a;--dango-eye:#263b31;
+}
+:root{color-scheme:light}
+[data-theme="lake"]{
+  --ink:#243544;--muted:#516777;--icon:#58738a;--accent:#2a709f;--link:#255e89;
+  --canvas:#eef3f7;--surface:#f8fbfd;--field:#fcfdff;--section:#e5edf4;--rail:#e5eef6;
+  --line:#cfdce7;--hair:#dfe8ef;--hover:#e5eff8;--selected:#cfe4f5;
+  --rim:#b7cdda;--dango:#aed9ee;--dango-line:#527e99;--dango-eye:#203d51;
+}
+[data-theme="apricot"]{
+  --ink:#40332b;--muted:#756052;--icon:#826b59;--accent:#a3572d;--link:#8a4624;
+  --canvas:#f7f2e9;--surface:#fffaf3;--field:#fffcf7;--section:#f2e9dc;--rail:#f4ebdd;
+  --line:#e5d6c7;--hair:#efe3d7;--hover:#f8eada;--selected:#f6dfc7;
+  --rim:#dcc9b6;--dango:#f7cea1;--dango-line:#a37250;--dango-eye:#53362b;
+}
+[data-theme="lilac"]{
+  --ink:#383146;--muted:#695f79;--icon:#766a87;--accent:#7553a4;--link:#65428c;
+  --canvas:#f3f0f7;--surface:#fcfaff;--field:#fefcff;--section:#ede7f4;--rail:#eee8f4;
+  --line:#ded5e8;--hair:#eae3ef;--hover:#f0e9f9;--selected:#e4d7f4;
+  --rim:#d1c6e1;--dango:#d9c5ef;--dango-line:#846999;--dango-eye:#443355;
+}
+[data-theme="midnight"]{
+  --ink:#e1ebf8;--muted:#abbcd0;--icon:#9aafc9;--accent:#90c1ff;--link:#a4cfff;
+  --canvas:#151e2c;--surface:#1e2a3c;--field:#192434;--section:#253449;--rail:#192537;
+  --line:#34465d;--hair:#2c3b50;--hover:#293b53;--selected:#304967;
+  --rim:#405671;--dango:#4e709f;--dango-line:#a1c4f2;--dango-eye:#f2f7ff;
+}
+[data-theme="graphite"]{
+  --ink:#e8e9ec;--muted:#bbbfc6;--icon:#a7acb5;--accent:#c5ceda;--link:#e2e6ef;
+  --canvas:#1d1e21;--surface:#27292d;--field:#222427;--section:#303238;--rail:#232529;
+  --line:#41454d;--hair:#373a40;--hover:#34373d;--selected:#414650;
+  --rim:#535861;--dango:#626a78;--dango-line:#c2c9d3;--dango-eye:#f5f6f8;
+}
+
+
+/* 本地时段既用于全局主题，也用于选择器里的独立预览。原生侧直接读取五个十六进制颜色。 */
+[data-period="dawn"]{
+  --ink:#473646;--muted:#735f70;--icon:#856c7e;--accent:#945274;--link:#854569;
+  --canvas:#f5eff1;--surface:#fcf9fa;--field:#fffdfd;--section:#f1e6eb;--rail:#f2e9ed;
+  --line:#e3d5dd;--hair:#ecdee5;--hover:#f5ebf0;--selected:#f2d9e6;
+  --rim:#d8c0cd;--dango:#edd0cf;--dango-line:#b27679;--dango-eye:#58383f;
+  --sky:#e6daea;--air:#ffe4cb;--disc:#fff5d8;--cloud:#fffee3;
+  --ridge:#ded3de;--coast:#cfc2d2;--cliff:#b2a6bb;--cape:#bdb1c2;
+  --foam:#fff5e3;--water:#efdcda;--tide:#c5c4d8;--lawn:#c9bfca;--grass:#ab9db2;--blade:#93859e;
+  --tower:#f5eaea;--roof:#aa8790;--lamp:#fff1cd;--buddy:#fbf0e8;
+  --sun-x:109px;--sun-y:87px;--sun-r:21px;
+}
+[data-period="morning"]{
+  --ink:#203b35;--muted:#506d64;--icon:#537b71;--accent:#137962;--link:#116553;
+  --canvas:#edf5f0;--surface:#f7fbf8;--field:#fcfefa;--section:#e2efe8;--rail:#e5f1eb;
+  --line:#cfe0d6;--hair:#dfece4;--hover:#e6f3eb;--selected:#cae9db;
+  --rim:#b6d5c7;--dango:#acddc9;--dango-line:#639889;--dango-eye:#224537;
+  --sky:#daeae8;--air:#fff0d2;--disc:#faddad;--cloud:#fffff3;
+  --ridge:#dceae4;--coast:#c8ded7;--cliff:#97baad;--cape:#adcabc;
+  --foam:#fff9e7;--water:#e3efe7;--tide:#aacec4;--lawn:#bbd6bd;--grass:#93bcaa;--blade:#79a792;
+  --tower:#f4f6e9;--roof:#a68674;--lamp:#f3e5c0;--buddy:#e5f4d8;
+  --sun-x:119px;--sun-y:66px;--sun-r:21px;
+}
+[data-period="noon"]{
+  --ink:#20384a;--muted:#476778;--icon:#56788a;--accent:#196f93;--link:#155f81;
+  --canvas:#eaf4f8;--surface:#f7fbfd;--field:#fcfeff;--section:#dfedf3;--rail:#e2f0f6;
+  --line:#cadfe8;--hair:#deeaf2;--hover:#e6f3fa;--selected:#c8e7f5;
+  --rim:#b1cfdf;--dango:#acdbee;--dango-line:#598ca5;--dango-eye:#234258;
+  --sky:#c9e5f6;--air:#f4f5ea;--disc:#fffbe1;--cloud:#f5fbff;
+  --ridge:#d9e8f1;--coast:#c0daea;--cliff:#8ab0c6;--cape:#a5c8d4;
+  --foam:#fffdf0;--water:#d9eef3;--tide:#98c5da;--lawn:#b5d6d7;--grass:#88b6c1;--blade:#6796ac;
+  --tower:#f8f9ef;--roof:#aa817a;--lamp:#eae2ce;--buddy:#e6f5fb;
+  --sun-x:195px;--sun-y:51px;--sun-r:19px;
+}
+[data-period="afternoon"]{
+  --ink:#373e2a;--muted:#646c53;--icon:#687353;--accent:#536f36;--link:#46642d;
+  --canvas:#f2f4ea;--surface:#fafbf5;--field:#fdfef9;--section:#ebefdf;--rail:#edf1e3;
+  --line:#dae1cb;--hair:#e6ebda;--hover:#eff4e2;--selected:#dfecc8;
+  --rim:#cad5b9;--dango:#cfdda1;--dango-line:#7b9160;--dango-eye:#37432b;
+  --sky:#edebce;--air:#ffebc7;--disc:#ffedbb;--cloud:#fffff2;
+  --ridge:#e4e9d8;--coast:#d3dec9;--cliff:#9eb798;--cape:#b3c7a1;
+  --foam:#fff8dc;--water:#e8eedc;--tide:#b1cec1;--lawn:#cad7a9;--grass:#a7bf8e;--blade:#86a375;
+  --tower:#faf8e4;--roof:#ab815d;--lamp:#f9dfa7;--buddy:#faf3cb;
+  --sun-x:237px;--sun-y:63px;--sun-r:21px;
+}
+[data-period="sunset"]{
+  --ink:#4c3130;--muted:#815952;--icon:#946655;--accent:#ae5038;--link:#99402c;
+  --canvas:#fcf0e6;--surface:#fff8f3;--field:#fffcf9;--section:#f7e3d6;--rail:#f8e7db;
+  --line:#edd2c4;--hair:#f4dfd3;--hover:#fbe6da;--selected:#f9d8c6;
+  --rim:#e7beab;--dango:#f4bf96;--dango-line:#a77256;--dango-eye:#58392b;
+  --sky:#f9d4c5;--air:#ffde9c;--disc:#fff6d1;--cloud:#fff0d4;
+  --ridge:#f3d3b3;--coast:#e8be9c;--cliff:#c28e73;--cape:#d7a37b;
+  --foam:#fff1c9;--water:#fbe0b9;--tide:#e6af94;--lawn:#e3b780;--grass:#ce9263;--blade:#ae7250;
+  --tower:#ffe6c0;--roof:#a6654e;--lamp:#ffeeb8;--buddy:#ffedc5;
+  --sun-x:253px;--sun-y:87px;--sun-r:24px;
+}
+[data-period="evening"]{
+  --ink:#f0ebff;--muted:#c6bfdc;--icon:#b7afcf;--accent:#d5b6fa;--link:#dfc1ff;
+  --canvas:#29263f;--surface:#36314e;--field:#2f2b47;--section:#403956;--rail:#302c46;
+  --line:#514968;--hair:#48415d;--hover:#453d62;--selected:#574675;
+  --rim:#62547d;--dango:#9381ba;--dango-line:#d5bee9;--dango-eye:#fbf2ff;
+  --sky:#615c89;--air:#d696a4;--disc:#ffe5c7;--cloud:#ffc9b1;
+  --ridge:#887699;--coast:#6b5f87;--cliff:#443a62;--cape:#50496c;
+  --foam:#ffcdb4;--water:#a680a4;--tide:#5e5682;--lawn:#65577d;--grass:#443b66;--blade:#2c2949;
+  --tower:#a695b3;--roof:#493b65;--lamp:#ffe8aa;--buddy:#645781;
+  --sun-x:139px;--sun-y:51px;--sun-r:18px;
+}
+[data-period="night"]{
+  --ink:#e3effa;--muted:#a7bdd0;--icon:#94aec2;--accent:#89cedd;--link:#a0e0ec;
+  --canvas:#101c30;--surface:#192c42;--field:#142439;--section:#20354e;--rail:#14253b;
+  --line:#2e445c;--hair:#253b54;--hover:#243e58;--selected:#294c65;
+  --rim:#365573;--dango:#50779f;--dango-line:#a1c5e7;--dango-eye:#f2f8ff;
+  --sky:#253452;--air:#496795;--disc:#fbe7c5;--cloud:#9fafcd;
+  --ridge:#3c557a;--coast:#304869;--cliff:#1a2b46;--cape:#233958;
+  --foam:#b9d4ef;--water:#536d90;--tide:#283f5f;--lawn:#354d6b;--grass:#1b304a;--blade:#101c32;
+  --tower:#66829c;--roof:#273755;--lamp:#ffdc96;--buddy:#344e6a;
+  --sun-x:220px;--sun-y:58px;--sun-r:19px;
+}
+
+:root{
+  --on-accent:white;--danger:#af4037;--danger-bg:#fce9e5;
+  --warning:#944710;--warning-bg:#fff4e1;--shade:#17222640;
+  --toast:color-mix(in srgb,var(--ink) 72%,var(--link));--toast-link:var(--selected);
+  --button-hover:color-mix(in srgb,var(--accent) 86%,black);
+  --selection:color-mix(in srgb,var(--accent) 24%,var(--field));
+  --focus:color-mix(in srgb,var(--accent) 65%,var(--line));
+  --focus-fill:color-mix(in srgb,var(--ink) 9%,transparent);
+  --soft:color-mix(in srgb,var(--selected) 60%,var(--surface));
+  --stroke:color-mix(in srgb,var(--line) 70%,var(--accent));
+  --dim:color-mix(in srgb,var(--ink) 41%,var(--muted));
+  --grip-color:color-mix(in srgb,var(--icon) 54%,var(--surface));
+  --shadow:0 12px 40px #14202a14,0 2px 8px #14202a0a;
+}
+:root:is([data-theme="midnight"],[data-theme="graphite"],[data-period="evening"],[data-period="night"]){
+  color-scheme:dark;
+  --on-accent:var(--canvas);--danger:#ffaaa3;--danger-bg:#502f36;
+  --warning:#f2bd82;--warning-bg:#473728;--shade:#03060c73;
+  --toast:var(--line);--toast-link:var(--link);
+  --button-hover:color-mix(in srgb,var(--accent) 76%,white);
+  --selection:color-mix(in srgb,var(--accent) 34%,var(--field));
+  --shadow:0 12px 40px #0003,0 2px 8px #0002;
+}
+
+/* 小团子沿用当前主题，深色背景下稍微提亮轮廓。 */
+:root,[data-theme]{--companion:color-mix(in srgb,var(--dango) 44%,var(--field))}
+[data-theme="midnight"],[data-theme="graphite"]{--companion:color-mix(in srgb,var(--dango) 60%,var(--field))}
+
+/* 优先级始终沿用各自的色相，深色模式降低底色亮度。 */
+:is(.badge,#target,.pChoice){--fg:var(--label);--pale:var(--chip)}
+:root:is([data-theme="midnight"],[data-theme="graphite"],[data-period="evening"],[data-period="night"]) :is(.badge,#target,.pChoice){
+  --fg:color-mix(in srgb,var(--tone) 48%,white);
+  --pale:color-mix(in srgb,var(--tone) 18%,var(--canvas));
+}
+:root:is([data-theme="midnight"],[data-theme="graphite"],[data-period="evening"],[data-period="night"]) .projectMark{
+  background:color-mix(in srgb,var(--pi) 36%,var(--canvas));
+  color:color-mix(in srgb,var(--pi) 50%,white);
+}
+
+/* 主题选择 */
+#dialog.themeDialog{width:min(404px,100% - 26px);padding:17px;scrollbar-width:thin}
+.themeDialog .dialogHead{margin-bottom:14px}
+.themeDialog h2{font-size:16px}
+.themeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.themeOption{
+  display:block;padding:0;overflow:hidden;background:var(--field);border:1px solid var(--line);
+  border-radius:10px;text-align:left;color:var(--ink);font-size:13px;font-weight:500;
+}
+.themeOption:hover{color:var(--link);background:var(--hover)}
+.themeOption[aria-pressed=true]{color:var(--link);background:var(--selected)}
+.themeOption svg.sample{width:100%;height:clamp(40px,14dvh,80px);background:var(--canvas)}
+.themeOption .caption{display:flex;gap:7px;align-items:center;min-height:34px;padding:0 10px}
+.themeOption .ico{width:15px;height:15px;margin-left:auto;stroke-width:2.4}
+.themeOption[aria-pressed=false] .ico{visibility:hidden}
+
+/* 在控件原有底色上提示键盘焦点，不覆盖选中、优先级或危险操作的颜色。 */
+:is(button,summary):focus-visible:not(.textBtn,.photoZoom){
+  background-image:linear-gradient(var(--focus-fill),var(--focus-fill));
+}
+@media(forced-colors:active){
+  button:focus-visible,summary:focus-visible{outline:2px solid Highlight;outline-offset:-2px}
+}
+@media(max-width:345px),(max-height:425px){
+  #dialog.themeDialog{padding:12px}
+  .themeDialog .dialogHead{margin-bottom:9px}
+  .themeGrid{gap:8px}
+  .themeOption .caption{padding:0 7px;min-height:29px;gap:5px}
+}
+@media(max-height:470px){
+  .themeOption{display:flex;gap:0;justify-content:flex-start}
+  .themeOption svg.sample{height:45px;width:min(46%,100% - 64px)}
+  .themeOption .caption{flex:1;padding:0 5px;gap:2px}
+  .themeOption .ico{width:13px}
+}
