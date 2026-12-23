@@ -17,7 +17,7 @@
   <img src="docs/images/dragon.gif" width="512" alt="龙泡泡从屏幕左侧、右侧和顶部探头，并演示互动动作">
 </p>
 
-<p align="center"><sub>龙泡泡角色及相关素材版权归鹰角网络所有。</sub></p>
+<p align="center"><sub>龙泡泡角色及相关素材版权归鹰角网络所有；丰川祥子角色及相关素材版权归 Bushiroad 所有。</sub></p>
 
 ## 软件功能
 
