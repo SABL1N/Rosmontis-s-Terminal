@@ -123,7 +123,7 @@ def check(browser, page_path, doc_path):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('doc',nargs='?',type=Path,default=document.SOURCE/'文档.html')
-    parser.add_argument('memo',nargs='?',type=Path,default=document.SOURCE/'团子备忘录.html')
+    parser.add_argument('memo',nargs='?',type=Path,default=document.SOURCE/'记忆终端.html')
     args=parser.parse_args()
     document.QA=QA/'doc'
     document.QA.mkdir(exist_ok=True,parents=True)

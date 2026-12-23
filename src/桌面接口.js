@@ -23,15 +23,31 @@ const desktopApp=(() => {
   }
 
   // 数据只通过当前 WebView 的进程内消息交换。文件名由系统对话框选择。
-  function request(cmd,data,lockBox){
+  function request(cmd,data,lockBox,alignment){
     return new Promise((resolve,reject)=>{
       const id=++seq;
-      requests.set(id,{resolve,reject});
-      try{bridge.postMessage({id,cmd,data,lockBox})}
+      requests.set(id,{resolve,reject,cmd});
+      try{bridge.postMessage({id,cmd,data,lockBox,alignment})}
       catch(error){requests.delete(id);reject(error)}
     });
   }
   bridge.addEventListener('message',({data:m})=>{
+    if (m.cmd === 'rigSolve') {
+      modelRepository.solve(m);
+      return;
+    }
+    if (m.cmd === 'rigReset') {
+      modelRepository.resetLive();
+      return;
+    }
+    if (m.cmd === 'rigStats') {
+      dockAppearance.report(m.text);
+      return;
+    }
+    if (m.cmd === 'modelMissing') {
+      toast('本机没有找到模型，已临时切换到联动皮');
+      return;
+    }
     if(m.cmd==='localHour'){appearance.setHour(m.hour);return}
     if(m.cmd==='quit'){command('quit');return}
     if(m.cmd==='focusInput'){focusAfterExpand(m.fromTab);return}
@@ -58,7 +74,7 @@ const desktopApp=(() => {
       }
     }
     if(m.error)p.reject(new Error(m.error));
-    else p.resolve(m.value);
+    else p.resolve(p.cmd==='peekPreview'?{url:m.value,hoverMs:m.hoverMs||0}:m.value);
   });
   function status(){
     const saveStatus=problem?'保存已暂停':dirty()?'正在保存':'已保存';
@@ -213,7 +229,7 @@ const desktopApp=(() => {
     showDialog('Markdown 文件',`
       <button class="option" id="openMarkdown">${icon('folder')}打开 .md 文件</button>
       <button class="option" id="associateMarkdown">${icon('external')}设置默认打开方式</button>
-      <p>在系统设置中为 .md 选择团子备忘录。</p>`,'markdownDialog');
+      <p>在系统设置中为 .md 选择记忆终端。</p>`,'markdownDialog');
     for(const button of all('.markdownDialog .option'))button.onclick=async()=>{
       if(busy)return;
       busy=true;
@@ -378,7 +394,33 @@ const desktopApp=(() => {
   function syncFullscreen(){
     bridge.postMessage({cmd:'hideOnFullscreen',data:db.hideOnFullscreen===false?'0':'1'});
   }
-  return {start,persist,settings,markdown,command,setColors,syncFullscreen,replaceVault,trackRevision,
+  let companionSerial = 0;
+  async function oldMap(skin) {
+    try {
+      return await modelRepository.alignment(skin);
+    } catch {
+      return null;
+    } // 源文件异常仍允许桌面端读已有缓存。
+  }
+  async function companion(width, motion, skin) {
+    const serial = ++companionSerial;
+    const alignment = width && modelRepository.valid(skin) ? await oldMap(skin) : null;
+    if (serial !== companionSerial) return;
+    bridge.postMessage({
+      cmd: 'companion',
+      data: width + ',' + (motion ? '1' : '0') + ',' + skin,
+      alignment,
+    });
+  }
+  function playback(rate, stats) {
+    bridge.postMessage({ cmd: 'playback', data: rate + ',' + (stats ? '1' : '0') });
+  }
+  const peekPreview = async skin =>
+    request('peekPreview', skin, undefined, modelRepository.valid(skin) ? await oldMap(skin) : null);
+  const dragonSettings = data => bridge.postMessage({cmd:'dragonSettings',data});
+  const dragonDemo = name => request('dragonDemo',name);
+  return {dragonSettings,dragonDemo,companion,playback,peekPreview,modelRequest:(cmd,data)=>request(cmd,data),
+    start,persist,settings,markdown,command,setColors,syncFullscreen,replaceVault,trackRevision,
     setHotkey:key=>request('setHotkey',key),
     vaultCommand:payload=>request('vaultCommand',JSON.stringify(payload)).then(JSON.parse),
     clearVault:()=>request('vaultClear'),

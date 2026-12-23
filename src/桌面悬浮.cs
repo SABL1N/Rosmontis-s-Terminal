@@ -1,4 +1,4 @@
-// 独立版使用自己的无框主窗体。DesktopDock 负责团子、拖动和窗口收放。
+// 独立版使用自己的无框主窗体。DesktopDock 负责悬浮角色、拖动和窗口收放。
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -7,7 +7,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-internal sealed class DesktopDock : Form
+internal sealed partial class DesktopDock : Form
 {
     const int EdgeDistance=15, FrameInterval=15, ScreenInterval=750;
     static readonly IntPtr TopmostWindow=new IntPtr(-1);
@@ -46,8 +46,8 @@ internal sealed class DesktopDock : Form
     readonly PanelRim rim=new PanelRim();
     Color rimColor=Color.FromArgb(196,211,202);
     Color bodyColor=Color.FromArgb(185,220,172),lineColor=Color.FromArgb(100,131,106),eyeColor=Color.FromArgb(38,59,49);
-    readonly DangoMotion motion=new DangoMotion();
-    Icon dangoIcon;
+
+    Icon appIcon;
 
     Phase phase;
     Edge edge=Edge.Right;
@@ -67,13 +67,23 @@ internal sealed class DesktopDock : Form
     Rectangle dragScreen, dragWork;
     Edge? dragEdge, tabEdge, detached;
     int dragDpi, nearestDistance, turnDistance;
+    readonly DragonActor dragon=new DragonActor();
+    readonly System.Threading.Tasks.Task<SpinePeek> dragonLoad=System.Threading.Tasks.Task.Run(()=>SpinePeek.OpenDragon());
+    int dragonSize=72,dragonRate=60;
+    bool dragonMotion=true;
+    bool ParkedFigure {get{return FigureMode&&edge!=Edge.Floor;}}
+    bool PulseActive {get{return !ParkedFigure||animateFigure;}}
+    long dragonMeterAt;
+    int dragonFrames;
+    double dragonCost;
+    DragonPose prevPose;
+    int lastDragonTick=-1;
+    string dragonMeter="";
+
     Size tokenSize;
     LayeredSurface tokenImage;
-    Bitmap artwork;
-    Graphics painter;
-    PointF tokenOrigin;
     bool resetMotion;
-    float tokenScale;
+
 
     Rectangle slideRect;
     int startPos, currentPos, duration;
@@ -88,9 +98,12 @@ internal sealed class DesktopDock : Form
         AutoScaleMode=AutoScaleMode.None;
         ShowInTaskbar=false;
         TopMost=true;
-        Text=Program.Name+" · 团子";
+        Text=Program.Name+" · 悬浮窗";
         AccessibleName="展开"+Program.Name;
         Cursor=Cursors.Hand;
+        pulse=new FramePulse(this,UpdateDock);
+        appIcon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        host.Icon=Icon=appIcon;
         ConfigureHint();
 
         // 首次显示之前定位并裁剪，避免先从屏幕中央或左上角跳到边缘。
@@ -103,13 +116,13 @@ internal sealed class DesktopDock : Form
         host.HandleCreated+=HostHandleCreated;
         host.HandleDestroyed+=HostHandleDestroyed;
         host.Shown+=HostShown;
-        timer.Tick+=(s,e)=>UpdateDock();
+        timer.Tick+=(s,e)=>{if(phase!=Phase.Folded||!PulseActive)UpdateDock();};
         if (host.IsHandleCreated) HostHandleCreated(host,EventArgs.Empty);
         else host.CreateControl();
         if (host.Visible) HostShown(host,EventArgs.Empty);
     }
 
-    // 短暂经过时不挡住团子的视线。
+    // 短暂经过时不挡住悬浮角色的视线。
     void ConfigureHint()
     {
         const string text="点击展开，拖动可改变位置";
@@ -120,7 +133,7 @@ internal sealed class DesktopDock : Form
         hint.OwnerDraw=true;
         hint.Popup+=(s,e)=>{
             using (var font=new Font("Microsoft YaHei UI",Px(13),FontStyle.Regular,GraphicsUnit.Pixel)) {
-                Size size=TextRenderer.MeasureText(text,font);
+                Size size=TextRenderer.MeasureText(hint.GetToolTip(this),font);
                 e.ToolTipSize=new Size(size.Width+Px(14),Math.Max(size.Height+Px(8),Px(29)));
             }
         };
@@ -145,12 +158,7 @@ internal sealed class DesktopDock : Form
             rimColor=border;
             if (phase==Phase.Open && host.Visible) SyncRim();
         }
-        if (dangoIcon!=null && bodyColor==body && lineColor==outline && eyeColor==eyes) return;
-        Icon previous=dangoIcon;
-        dangoIcon=DangoArt.CreateIcon(body,outline,eyes);
-        host.Icon=dangoIcon;
-        Icon=dangoIcon;
-        if (previous!=null) previous.Dispose();
+        if (appIcon!=null && bodyColor==body && lineColor==outline && eyeColor==eyes) return;
         bodyColor=body;
         lineColor=outline;
         eyeColor=eyes;
@@ -395,6 +403,7 @@ internal sealed class DesktopDock : Form
     void ShowOpenPanel()
     {
         phase=Phase.Open;
+        if(figureFrame!=null&&FigureMode&&figure.Local)EndWorker();
         ReleaseToken();
         // 仅贴边展开时需要及时捕捉面板外的短按。自由悬浮的拖动由鼠标消息发起。
         timer.Interval=docked?20:100;
@@ -416,6 +425,8 @@ internal sealed class DesktopDock : Form
         suppressed=hide;
         if (hide) {
             timer.Stop();
+            pulse.Dispose();clickedAt=-1;pointer.Reset();
+            if(FigureMode&&figure.Local)EndWorker();
             ReleaseToken();
             hint.Active=false;
             afterExpand=null;
@@ -485,10 +496,17 @@ internal sealed class DesktopDock : Form
                 checkScreenAt=now+ScreenInterval;
                 CheckScreen(Bounds);
             }
-            if (edge==Edge.Floor && !resetMotion)
-                center=motion.Walk(now,center,work.Left,work.Right,scale/96f,Cursor.Position,work.Bottom,pressed);
+            if(ParkedFigure){
+                if(clicking&&now-clickedAt>=figure.ClickLength*1000&&!pressed){
+                    clickedAt=-1;afterExpand=TabOpened;Expand();return;
+                }
+                if(resetMotion)PositionTab();
+                else if(!pressed&&animateFigure)DrawFigure(null);
+                return;
+            }
+            if (!resetMotion)
+                center=dragon.Advance(now,center,work,Bounds,scale/96f,Cursor.Position,pressed,dragonMotion);
             PositionTab();
-            timer.Interval=motion.FrameDelay(now,FrameInterval);
             return;
         }
         if (phase!=Phase.Open) return;
@@ -526,6 +544,7 @@ internal sealed class DesktopDock : Form
         nearestDistance=fromTab?DistanceTo(edge,down,work):0;
 
         phase=Phase.Dragging;
+        pulse.Dispose();pointer.Reset();clickedAt=-1;
         if (!fromTab) host.Hide();
         timer.Interval=FrameInterval;
         hint.Active=false;
@@ -714,8 +733,9 @@ internal sealed class DesktopDock : Form
         rim.Hide();
         docked=true;
         // 收起后追踪视线，工作区与 DPI 单独低频检查。
-        timer.Interval=32;
+        timer.Interval=ParkInterval;
         phase=Phase.Folded;
+        if(ParkedFigure)ResetFigure();
         resetMotion=true;
         Rectangle home=PanelTarget();
         host.Hide();
@@ -724,6 +744,7 @@ internal sealed class DesktopDock : Form
         ApplyMask(home,false);
         PositionTab();
         Show();
+        UpdatePulse();
     }
     void Slide(bool opening)
     {
@@ -802,118 +823,124 @@ internal sealed class DesktopDock : Form
     }
     void StartReveal()
     {
+        pulse.Dispose();clickedAt=-1;
         docked=true;
         slideRect=PanelTarget();
         currentPos=HiddenPos+Inward;
         Hide();
         Slide(true);
     }
-    void PositionTab()
-    {
-        if (edge==Edge.Floor) center=Limit(center,work.Left+Px(31),work.Right-Px(31));
+    const string DragonHint="左键展开，拖动可改变位置，右键切换抱椒打盹和喷火";
+    public void DragonSettings(int size,int rate,bool animate){
+        if(dragonSize==size&&dragonRate==rate&&dragonMotion==animate)return;
+        dragonSize=size;dragonRate=rate;dragonMotion=animate;
+        if(phase==Phase.Folded&&!suppressed&&!ParkedFigure){
+            resetMotion=true;PositionTab();UpdatePulse();
+        }
+    }
+    void PositionTab(){
+        if(edge==Edge.Floor){
+            int half=(DragonPose.Bounds(4,dragonSize,scale).Width+1)/2;
+            center=Limit(center,work.Left+half,work.Right-half);
+        }
         PositionToken(edge,new Point(center,center),work);
     }
     static int Pixels(float value,float unit) { return (int)Math.Round(value*unit); }
-
-    void PositionToken(Edge? side,Point pt,Rectangle area)
-    {
+    void PositionToken(Edge? side,Point pt,Rectangle area){
         bool held=phase==Phase.Dragging;
-        bool floor=side==Edge.Floor,top=side==Edge.Top,lateral=side==Edge.Left||side==Edge.Right;
-        float unit=(held && dragDpi>0?dragDpi:scale)/96f;
-        int width=Pixels(lateral?36:top?88:floor?62:76,unit);
-        int height=Pixels(lateral?88:top?36:floor?54:76,unit);
-        float ax=width*.5f,ay=height*.5f;
-        int x=pt.X-width/2,y=pt.Y-height/2;
-        if (lateral) {
-            bool left=side==Edge.Left;
-            ax=left?17*unit:width-17*unit;
-            x=left?area.Left:area.Right-width;
-            y=Limit(y,area.Top,area.Bottom-height);
-        } else if (top||floor) {
-            x=Limit(x,area.Left,area.Right-width);
-            ay=top?17*unit:height-20*unit;
-            y=top?area.Top:area.Bottom-height;
-        } else {
-            // 刚拉离边缘时先显示完整轮廓，吸附判定仍使用真实指针。
-            int margin=Pixels(25,unit);
-            x=Limit(pt.X,area.Left+margin,area.Right-margin)-width/2;
-            y=Math.Max(pt.Y,area.Top+Pixels(28,unit))-height/2;
+        int dpi=held&&dragDpi>0?dragDpi:scale;
+        if(FigureMode&&side.HasValue&&side!=Edge.Floor){
+            if(tabEdge!=side || resetMotion)hint.SetToolTip(this,figureHelp);
+            PositionFigure(side.Value,pt,area,dpi);
+            return;
         }
-        bool newSize=tokenSize.Width!=width||tokenSize.Height!=height;
-        bool redraw=resetMotion || newSize || tabEdge!=side || tokenScale!=unit;
-        tokenScale=unit;
-        tokenOrigin=new PointF(ax,ay);
-        tokenSize=new Size(width,height);
-        tabEdge=side;
+        if(figureFrame!=null){ReleaseToken();resetMotion=true;}
+        int index=!side.HasValue?3:FigureEdge(side);
+        Size size=DragonPose.Bounds(index,dragonSize,dpi);
+        size.Width=Math.Max(1,Math.Min(area.Width,size.Width));
+        size.Height=Math.Max(1,Math.Min(area.Height,size.Height));
+        bool reset=resetMotion||tabEdge!=side||tokenSize!=size;
         long now=clock.ElapsedMilliseconds;
-        Point cursor=held?pt:Cursor.Position;
-        PointF mouse=new PointF(cursor.X/unit,cursor.Y/unit);
-        PointF delta=new PointF((cursor.X-x-ax)/unit,(cursor.Y-y-ay)/unit);
-        if (resetMotion) {
-            Point grip=GripOf(bounds);
-            var offset=new PointF((grip.X-x-ax)/unit,(grip.Y-y-ay)/unit);
-            motion.Reset(now,side,mouse,held&&!draggingTab,offset);
-            resetMotion=false;
+        if(reset){
+            hint.SetToolTip(this,DragonHint);
+            dragon.Reset(now,index);resetMotion=false;
+            dragonFrames=0;dragonCost=0;dragonMeterAt=now;dragonMeter="";
+            lastDragonTick=-1;
         }
-        PointF shift=motion.GripShift(now);
-        x+=Pixels(shift.X,unit);
-        y+=Pixels(shift.Y,unit);
-        if (motion.Step(now,side,held,mouse,delta,area.Width/(float)area.Height) || redraw) {
-            DrawToken(new Point(x,y));
-        } else if (Left!=x || Top!=y) {
-            // 同一帧内的鼠标消息只更新位置，避免反复绘制。
-            SetWindowPos(Handle,IntPtr.Zero,x,y,0,0,NoActivate|NoSize|NoZOrder);
+        int x=Limit(pt.X-size.Width/2,area.Left,area.Right-size.Width);
+        int y=Limit(pt.Y-size.Height/2,area.Top,area.Bottom-size.Height);
+        if(side==Edge.Left)x=area.Left;
+        if(side==Edge.Right)x=area.Right-size.Width;
+        if(side==Edge.Top)y=area.Top;
+        if(side==Edge.Floor)y=area.Bottom-size.Height;
+        if(held&&!side.HasValue){
+            float tilt=reset?0:Math.Max(-16,Math.Min(16,(x-Left)*.65f));
+            dragon.Pose.Tilt+=(tilt-dragon.Pose.Tilt)*.24f;
         }
+        tabEdge=side;tokenSize=size;
+        var pose=dragon.Pose;
+        int tick=pose.Tick;
+        bool paint=reset||tick!=lastDragonTick||pose.Action!=prevPose.Action||pose.Flip!=prevPose.Flip||
+            Math.Abs(pose.GazeX-prevPose.GazeX)>.002f || Math.Abs(pose.GazeY-prevPose.GazeY)>.002f||
+            Math.Abs(pose.Reach-prevPose.Reach)>.002f||Math.Abs(pose.Tilt-prevPose.Tilt)>.15f;
+        if(paint||monitor)DrawToken(new Point(x,y));
+        else if(Left!=x||Top!=y)SetWindowPos(Handle,IntPtr.Zero,x,y,0,0,NoActivate|NoSize|NoZOrder);
     }
-    void ReleaseToken()
-    {
-        if (painter!=null) {painter.Dispose();painter=null;}
-        if (artwork!=null) {artwork.Dispose();artwork=null;}
-        if (tokenImage!=null) {tokenImage.Dispose();tokenImage=null;}
-        motion.ReleaseShape();
-        tokenSize=Size.Empty;
+    void ReleaseToken(){
+        ReleaseFigureOutput();
+        if(tokenImage!=null){tokenImage.Dispose();tokenImage=null;}
+        tokenSize=Size.Empty;lastDragonTick=-1;
     }
-    void DrawToken(Point? dest=null)
-    {
-        if (tokenSize.IsEmpty) return;
-        // 两倍抗锯齿画布精确缩半。每个输出像素覆盖四个采样点，
-        // 半像素对齐后双线性插值即可取平均，不必再用更大的双三次滤镜。
-        const int samples=2;
-        int width=tokenSize.Width,height=tokenSize.Height;
-        if (tokenImage==null || tokenImage.Size!=tokenSize) {
-            ReleaseToken();
-            tokenSize=new Size(width,height);
-            tokenImage=new LayeredSurface(width,height);
-            tokenImage.Canvas.InterpolationMode=InterpolationMode.Bilinear;
-            tokenImage.Canvas.PixelOffsetMode=PixelOffsetMode.Half;
-            artwork=new Bitmap(samples*width,samples*height,PixelFormat.Format32bppPArgb);
-            painter=Graphics.FromImage(artwork);
-            painter.SmoothingMode=SmoothingMode.AntiAlias;
-            painter.PixelOffsetMode=PixelOffsetMode.Half;
+    void DrawToken(Point? dest=null){
+        if(tokenSize.IsEmpty)return;
+        if(ShowFigure){DrawFigure(dest);return;}
+        if(tokenImage==null||tokenImage.Size!=tokenSize){
+            if(tokenImage!=null)tokenImage.Dispose();
+            tokenImage=new LayeredSurface(tokenSize.Width,tokenSize.Height);
         }
-        painter.Clear(Color.Transparent);
-        painter.ResetTransform();
-        painter.ScaleTransform(samples,samples);
-        painter.TranslateTransform(tokenOrigin.X,tokenOrigin.Y);
-        painter.ScaleTransform(tokenScale,tokenScale);
-        motion.Paint(painter,clock.ElapsedMilliseconds,phase==Phase.Dragging,bodyColor,lineColor,eyeColor);
-        // 分层窗口的完全透明像素会漏掉点击。贴边时保留原先狭长的抓取范围。
-        bool tab=tabEdge.HasValue && tabEdge!=Edge.Floor;
-        tokenImage.Canvas.Clear(tab?Color.FromArgb(1,bodyColor):Color.Transparent);
-        tokenImage.Canvas.DrawImage(artwork,new Rectangle(0,0,width,height));
-        if (tokenImage.Present(Handle,dest??Location,255) && dest.HasValue) UpdateBounds();
+        var canvas=tokenImage.Canvas;
+        long start=clock.ElapsedTicks;
+        canvas.Clear(Color.Transparent);
+        var pose=dragon.Pose;
+        dragonLoad.GetAwaiter().GetResult().PaintDragon(canvas,new Rectangle(Point.Empty,tokenSize),pose);
+        if(monitor&&phase==Phase.Folded){
+            dragonCost+=(clock.ElapsedTicks-start)*1000.0/Stopwatch.Frequency;
+            long ms=clock.ElapsedMilliseconds-dragonMeterAt;
+            ++dragonFrames;
+            if(ms>=1000){
+                dragonMeter=Math.Round(dragonFrames*1000.0/ms)+" FPS";
+                if(Report!=null)Report("龙泡泡 · "+dragonMeter+" · "+(dragonCost/dragonFrames).ToString("0.00")+" ms/帧");
+                dragonFrames=0;dragonCost=0;dragonMeterAt=clock.ElapsedMilliseconds;
+            }
+            if(dragonMeter.Length>0){
+                using(var font=new Font("Segoe UI",Math.Max(9,Math.Min(15,tokenSize.Width/8)),FontStyle.Bold,GraphicsUnit.Pixel))
+                using(var brush=new SolidBrush(Color.FromArgb(200,22,42,52))){
+                    SizeF m=canvas.MeasureString(dragonMeter,font);
+                    float x=tabEdge==Edge.Right?tokenSize.Width-m.Width-3:0,y=tabEdge==Edge.Top?tokenSize.Height-m.Height-2:0;
+                    canvas.FillRectangle(brush,x,y,m.Width+3,m.Height+2);
+                    canvas.DrawString(dragonMeter,font,Brushes.White,x+1,y+1);
+                }
+            }
+        }
+        if(tokenImage.Present(Handle,dest??Location,255)){
+            if(dest.HasValue)UpdateBounds();
+            lastDragonTick=pose.Tick;prevPose=pose;
+        }
     }
     protected override void Dispose(bool disposing)
     {
         if (disposing && !released) {
             released=true;
             timer.Dispose();
+            pulse.Dispose();
             host.Shown-=HostShown;
             host.HandleCreated-=HostHandleCreated;
             host.HandleDestroyed-=HostHandleDestroyed;
             hint.Dispose();
-            if (dangoIcon!=null) dangoIcon.Dispose();
+            if (appIcon!=null) appIcon.Dispose();
+            dragonLoad.ContinueWith(t=>{if(t.Status==System.Threading.Tasks.TaskStatus.RanToCompletion)t.Result.Dispose();});
             ReleaseToken();
+            if(figure!=null){figure.Dispose();figure=null;}
             rim.Dispose();
         }
         base.Dispose(disposing);
@@ -933,19 +960,16 @@ internal sealed class DesktopDock : Form
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
+        if(e.Button==MouseButtons.Right&&phase==Phase.Folded&&!ShowFigure&&!suppressed&&!pressed){
+            dragon.Next(clock.ElapsedMilliseconds);DrawToken();return;
+        }
         if (e.Button!=MouseButtons.Left || phase!=Phase.Folded) return;
         down=PointToScreen(e.Location);
         pressed=Capture=true;
     }
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        if (!pressed) {
-            if (phase==Phase.Folded && timer.Interval>32 && !suppressed) {
-                timer.Interval=FrameInterval;
-                UpdateDock();
-            }
-            return;
-        }
+        if(!pressed)return;
         Point pt=Cursor.Position;
         if (phase==Phase.Dragging) TrackDrag(pt);
         else if (Math.Max(Math.Abs(pt.X-down.X),Math.Abs(pt.Y-down.Y))>=Px(5))
@@ -958,6 +982,10 @@ internal sealed class DesktopDock : Form
         if (phase==Phase.Dragging) Drop(pt);
         else {
             ReleaseDrag();
+            if(!clicking&&ShowFigure&&animateFigure&&figure.ClickLength>0){
+                clickedAt=clock.ElapsedMilliseconds;lastPose=-1;DrawFigure(null);return;
+            }
+            clickedAt=-1;
             afterExpand=TabOpened;
             Expand();
         }

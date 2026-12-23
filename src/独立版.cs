@@ -25,12 +25,18 @@ using Message=DesktopWeb.Message;
 internal static class Program
 {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr mode);
-    public const string Name="团子备忘录";
-    public const string Version="1.0.0";
+    public const string Name="记忆终端";
+    public const string Version="0.1.1";
     // 存储标识保持稳定，改名后仍沿用自选的数据文件和 WebView2 运行目录。
     public const string StorageId="需求备忘录";
     public static readonly string RuntimeDir=Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),StorageId,"Runtime");
+    // 固定绑定到 .NET Framework 4.8 的 Char[] 重载，保留字段位置以及空字段。
+    static readonly char[] Comma = new char[] { ',' };
+    internal static string[] SplitFields(string text)
+    {
+        return text.Split(Comma, StringSplitOptions.None);
+    }
     public static Stream Resource(string name)
     {
         Stream s=typeof(Program).Assembly.GetManifestResourceStream(name);
@@ -93,7 +99,7 @@ internal static class Program
             try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch (EntryPointNotFoundException) {}
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            // 文件模式不创建备忘录、全局快捷键或数据存储，也不向正在运行的团子发送展开请求。
+            // 文件模式不创建备忘录、全局快捷键或数据存储，也不向正在运行的主程序发送展开请求。
             if (args.Length>0) {MarkdownLauncher.Run(args);return;}
             bool first;
             using (var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MemoDesktop.Application.v1",out first)) {
@@ -145,6 +151,10 @@ internal sealed class DesktopApp : IDisposable
         panel.TopMost=true;
         panel.BackColor=Color.FromArgb(239,242,239);
         dock=new DesktopDock(panel);
+        dock.Send=message=>{
+            if(!exiting&&core!=null)core.PostWebMessageAsJson(json.Serialize(message));
+        };
+        dock.Report=text=>dock.Send(new{cmd="rigStats",text=text});
         dock.TabOpened+=()=>FocusInput(true);
         hotkey=new GlobalHotkey(ToggleByHotkey);
         web.DefaultBackgroundColor=panel.BackColor;
@@ -200,7 +210,8 @@ internal sealed class DesktopApp : IDisposable
             reportedHour=hour;
         }
         // 自由拖动时也暂时隐藏面板，此时保持当前内存目标，避免松手后马上回填。
-        if (panel.Visible || !dock.CanTrim) hiddenTicks=0;
+        if (dock.UsesLiveCurves) {hiddenTicks=0;SetLowMemory(false);}
+        else if (panel.Visible || !dock.CanTrim) hiddenTicks=0;
         else if (!hiddenLow && ++hiddenTicks>=LowMemoryTicks) SetLowMemory(true);
     }
     void TouchVault()
@@ -232,7 +243,7 @@ internal sealed class DesktopApp : IDisposable
         try {
             core=await DesktopWeb.Attach(web,panel);
             if (exiting) return;
-            DesktopWeb.Listen(core,panel,()=>exiting,HandleMessage);
+            DesktopWeb.Listen(core,panel,()=>exiting,HandleMessage,dock.ReceiveCurve);
             core.ProcessFailed+=(s,e)=>{
                 if (e.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited ||
                     e.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited)
@@ -258,7 +269,7 @@ internal sealed class DesktopApp : IDisposable
         e.Cancel=true;
         if (!waitingDialog) core.PostWebMessageAsJson("{\"cmd\":\"quit\"}");
     }
-    // 背景、窗口边框和团子的三种颜色由同一套主题提供。
+    // 沿用原配色协议，悬浮提示的底色和文字跟随主题。
     void ApplyTheme(string data,string theme)
     {
         if (data==null || !Regex.IsMatch(data,@"\A#[0-9a-fA-F]{6}(?:,#[0-9a-fA-F]{6}){6}\z")) return;
@@ -268,13 +279,69 @@ internal sealed class DesktopApp : IDisposable
         dock.ApplyTheme(colors[1],colors[2],colors[3],colors[4]);
         DocumentTheme.Publish(theme,parts[5],parts[6]);
     }
+    readonly ModelShelf models=new ModelShelf();
+    int modelRequest;
     async void HandleMessage(Message m)
     {
         if (exiting) return;
         string value=null,error=null,file;
+        int hoverMs=0;
         try {
             switch(m.cmd) {
                 case "theme": ApplyTheme(m.data,m.theme);return;
+                case "modelStart":case "modelList":case "modelRead":case "modelPart":
+                case "modelDone":case "modelCancel":case "modelDelete":
+                    value=await Task.Run(()=>models.Run(m.cmd,m.data));break;
+                case "peekPreview":
+                    if(ModelShelf.Valid(m.data)){
+                        value=await Task.Run(()=>{
+                            using(var model=models.Load(m.data,m.alignment)){
+                                hoverMs=model.HoverMs;return model.Preview();
+                            }
+                        });
+                        break;
+                    }
+                    if(!SpinePeek.ValidStyle(m.data))break;
+                    // 预览使用独立实例，不与正在桌面播放的模型共享绘图表面。
+                    value=await Task.Run(()=>{
+                        using(var model=new SpinePeek(m.data))return model.Preview();
+                    });
+                    break;
+                case "dragonSettings":
+                    if(m.data!=null&&Regex.IsMatch(m.data,@"\A(54|72|92),(30|60|90|120),[01]\z")){
+                        var dragonOptions=Program.SplitFields(m.data);
+                        dock.DragonSettings(Int32.Parse(dragonOptions[0]),Int32.Parse(dragonOptions[1]),dragonOptions[2]=="1");
+                    }
+                    return;
+                case "dragonDemo":
+                    if(m.data=="nap"||m.data=="spice"||m.data=="walk"){
+                        using(var src=new BinaryReader(Program.Resource("dragon."+m.data+".webp")))
+                            value="data:image/webp;base64,"+Convert.ToBase64String(src.ReadBytes((int)src.BaseStream.Length));
+                    }
+                    break;
+                case "playback":
+                    if(m.data!=null&&Regex.IsMatch(m.data,@"\A(30|60|90|120),[01]\z")){
+                        var rate=Program.SplitFields(m.data);
+                        dock.Playback(Int32.Parse(rate[0]),rate[1]=="1");
+                    }
+                    return;
+                case "companion":
+                    if(m.data!=null && Regex.IsMatch(m.data,@"\A(0|54|72|92),[01],(collab|school|casual|m[0-9a-f]{32})\z")){
+                        string[] args=Program.SplitFields(m.data);
+                        int request=++modelRequest, size=Int32.Parse(args[0]);
+                        SpinePeek local=null;
+                        if(size>0&&ModelShelf.Valid(args[2])){
+                            try{local=await Task.Run(()=>models.Load(args[2],m.alignment));}
+                            catch(Exception){
+                                if(request!=modelRequest||exiting)return;
+                                args[2]="collab";
+                                core.PostWebMessageAsJson("{\"cmd\":\"modelMissing\"}");
+                            }
+                        }
+                        if(exiting||request!=modelRequest){if(local!=null)local.Dispose();return;}
+                        dock.SetFigure(size,args[1]=="1",args[2],local);
+                    }
+                    return;
                 case "hideOnFullscreen":
                     dock.HideOnFullscreen=m.data!="0";
                     if (shown && !waitingDialog) dock.CheckFullscreen();
@@ -378,7 +445,7 @@ internal sealed class DesktopApp : IDisposable
                 ? new {folder=store.Backup.DirectoryPath,warning=store.Backup.Warning,
                     history=!String.IsNullOrEmpty(store.Backup.HistoryDirectory)} : null;
             int? options=m.cmd=="read"||m.cmd=="vaultPrivacy" ? (int?)privacy : null;
-            core.PostWebMessageAsJson(json.Serialize(new {id=m.id,path=path,value=value,error=error,backup=backup,privacy=options}));
+            core.PostWebMessageAsJson(json.Serialize(new {id=m.id,path=path,value=value,error=error,hoverMs=hoverMs,backup=backup,privacy=options}));
         }
     }
     string SelectBackupFolder()
@@ -420,6 +487,7 @@ internal sealed class DesktopApp : IDisposable
         check.Dispose();
         hotkey.Dispose();
         dock.Dispose();
+        models.Dispose();
         web.Dispose();
         panel.Dispose();
     }

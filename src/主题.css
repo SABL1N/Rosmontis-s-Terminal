@@ -141,7 +141,7 @@
   --shadow:0 12px 40px #0003,0 2px 8px #0002;
 }
 
-/* 小团子沿用当前主题，深色背景下稍微提亮轮廓。 */
+/* 为原有主题保留配色变量，龙泡泡使用独立贴图。 */
 :root,[data-theme]{--companion:color-mix(in srgb,var(--dango) 44%,var(--field))}
 [data-theme="midnight"],[data-theme="graphite"]{--companion:color-mix(in srgb,var(--dango) 60%,var(--field))}
 

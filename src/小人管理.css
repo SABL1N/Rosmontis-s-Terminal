@@ -1,0 +1,578 @@
+#manageModels {
+  margin-right: auto;
+  gap: 4px;
+  font-size: 12px;
+  padding: 4px;
+  color: var(--link);
+}
+#manageModels svg {
+  width: 15px;
+}
+#localChoice {
+  width: 100%;
+  margin: 0 0 9px;
+  border-radius: 10px;
+  background: var(--soft);
+  border: 1px solid var(--accent);
+  height: 47px;
+  font-size: 12px;
+  padding: 0 12px;
+  color: var(--link);
+}
+#localChoice i {
+  height: 41px;
+  aspect-ratio: 256/296;
+  background: var(--frames) 0 100%/262.5% auto no-repeat;
+}
+#localChoice span {
+  flex: 1;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+}
+#dialog.modelDialog {
+  max-width: 465px;
+  padding: 16px 18px;
+  font-size: 13px;
+}
+.modelDialog .dialogHead {
+  margin-bottom: 10px;
+}
+.modelDialog .dialogHead h2 {
+  font-size: 17px;
+}
+.modelBody {
+  min-width: 0;
+}
+.modelBody .actions {
+  margin-top: 13px;
+}
+.modelBody .actions button {
+  height: 33px;
+}
+.modelHint,
+#rigInfo,
+.modelCaption span,
+.modelRow small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+.modelHint {
+  margin-top: 8px;
+}
+#rigInfo {
+  margin-bottom: 8px;
+}
+#importModel {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 16px 6px;
+  width: 100%;
+  background: var(--soft);
+  color: var(--link);
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+}
+#importModel:hover {
+  background: var(--selected);
+}
+#importModel span {
+  font-size: 12px;
+  color: var(--dim);
+  white-space: normal;
+}
+#importModel b {
+  font-size: 14px;
+}
+#importModel svg {
+  width: 25px;
+  height: 25px;
+  margin-bottom: 5px;
+}
+.modelCaption,
+.modelTabs,
+.modelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.modelCaption {
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+.modelRow {
+  padding: 3px 7px 3px 4px;
+  margin-bottom: 6px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.modelPick {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  justify-content: start;
+}
+.modelPick img {
+  width: 53px;
+  height: 59px;
+  object-fit: contain;
+}
+.modelPick > span {
+  min-width: 0;
+}
+.modelPick :is(b, small) {
+  display: block;
+}
+.modelRow.chosen {
+  border-color: var(--accent);
+  color: var(--link);
+  background: var(--soft);
+}
+.emptyModel {
+  text-align: center;
+  border-radius: 10px;
+  padding: 20px 3px;
+  background: var(--section);
+  color: var(--muted);
+}
+.modelError {
+  padding: 10px 12px;
+  margin-top: 12px;
+  background: var(--danger-bg);
+  border-radius: 9px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.rigNames {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 7px;
+}
+.modelBody select,
+.modelBody input:not([type='range'], [type='checkbox']) {
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  background: var(--field);
+  color: var(--ink);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+.modelBody input:focus-visible,
+.modelBody select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.modelBody input {
+  accent-color: var(--accent);
+}
+.modelScene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+#rigFull,
+#modelEdges {
+  background: radial-gradient(ellipse at center, var(--field), var(--section));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  height: clamp(120px, 21dvh, 192px);
+  width: 100%;
+  min-width: 0;
+}
+#rigFull {
+  object-fit: contain;
+}
+#modelEdges {
+  position: relative;
+  overflow: hidden;
+}
+#modelEdges canvas {
+  position: absolute;
+  cursor: pointer;
+  width: 28%;
+  max-height: 80%;
+  object-fit: contain;
+  top: 55%;
+  translate: 0 -50%;
+}
+#modelEdges .edge0 {
+  left: 0;
+  object-position: left;
+}
+#modelEdges .edge2 {
+  right: 0;
+  object-position: right;
+}
+#modelEdges .edge1 {
+  width: 39%;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  max-height: 48%;
+  object-position: top;
+}
+#modelEdges .chosen {
+  filter: drop-shadow(0 1px 2px var(--focus));
+}
+#modelEdges span {
+  display: block;
+  text-align: center;
+  position: absolute;
+  bottom: 6px;
+  width: 100%;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.modelTabs .dockChoices button {
+  height: 25px;
+  padding: 0 12px;
+}
+.modelBody .link {
+  font-size: 12px;
+}
+.modelChoice {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 32px minmax(0, 1fr) 60px;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.modelChoice > span,
+.modelChoice > label:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  justify-self: center;
+}
+.modelBody label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.modelRange {
+  height: 29px;
+}
+.modelRange input {
+  flex: 1;
+  cursor: pointer;
+  width: 50%;
+}
+.modelRange span {
+  width: 32px;
+}
+.modelRange output {
+  font-size: 12px;
+  text-align: right;
+  min-width: 42px;
+  font-variant-numeric: tabular-nums;
+  color: var(--link);
+}
+.modelDivider {
+  border-top: 1px solid var(--hair);
+  margin: 8px 0 7px;
+  padding-top: 9px;
+}
+.edgeRanges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 15px;
+  margin-bottom: 4px;
+}
+.edgeRanges .modelRange {
+  min-width: 0;
+}
+.edgeRanges output {
+  min-width: 33px;
+}
+@media (max-width: 365px) {
+  #dialog.modelDialog {
+    padding: 12px;
+  }
+  .modelTabs .dockChoices button {
+    padding: 0 8px;
+  }
+  .edgeRanges {
+    grid-template-columns: 1fr;
+  }
+  .themeGrid + .dockLine {
+    gap: 4px;
+  }
+  .themeGrid + .dockLine .dockChoices button {
+    padding: 0 6px;
+  }
+  #manageModels svg {
+    display: none;
+  }
+  #manageModels {
+    padding-inline: 0;
+  }
+  .modelBody .actions .btn {
+    padding: 0 6px;
+  }
+}
+@media (max-height: 640px) {
+  .modelScene {
+    margin: 6px 0;
+  }
+  .modelChoice select {
+    height: 28px;
+  }
+  .modelBody .actions {
+    margin-top: 8px;
+  }
+}
+.modelBody .modelTrim {
+  color: var(--dim);
+  font-size: 12px;
+  margin: 4px 0;
+}
+.dockStage.localPeek .peekSample i.west {
+  transform: translateY(-50%);
+  background-position: 66.666667% 90.54054%;
+  clip-path: inset(0 2px 0 0);
+}
+.dockStage.localPeek:hover:not(.returned) .peekSample i.west {
+  background-position: 100% 90.54054%;
+}
+@media (min-height: 670px) and (max-height: 790px) {
+  .modelScene {
+    margin: 6px 0;
+  }
+  #rigFull,
+  #modelEdges {
+    height: clamp(120px, 18.5dvh, 148px);
+  }
+  .modelChoice select {
+    height: 29px;
+  }
+  .modelCaption {
+    margin-top: 8px;
+  }
+  .modelBody .actions {
+    margin-top: 9px;
+  }
+}
+@media (max-height: 720px), (max-width: 365px) {
+  .editorModel .modelScene {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+    background: var(--surface);
+    padding-block: 4px;
+  }
+  .editorModel #rigFull,
+  .editorModel #modelEdges {
+    height: clamp(84px, 23dvh, 137px);
+  }
+}
+
+#ratePanel {
+  margin-top: 6px;
+}
+.rateSet button,
+.modelTabs .rateSet button {
+  width: 39px;
+  height: 25px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.statsSwitch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.statsSwitch input {
+  accent-color: var(--accent);
+}
+#performanceLast {
+  padding: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#previewStats,
+#clipNow {
+  font-size: 12px;
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+.previewPin {
+  position: sticky;
+  z-index: 2;
+  top: -16px;
+  background: var(--surface);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.editorModel .previewPin .modelScene {
+  position: relative;
+  top: auto;
+  margin: 0 0 5px;
+  padding: 0;
+}
+#dialog.editorModel {
+  padding-block: 14px;
+}
+.editorModel .dialogHead {
+  margin-bottom: 6px;
+}
+#modelFields .modelCaption {
+  margin-top: 7px;
+}
+.fpsBar {
+  margin-top: 5px;
+}
+#trimAction {
+  border-radius: 9px;
+  padding: 7px 9px;
+  margin: 8px 0;
+  background: var(--section);
+  font-size: 12px;
+}
+#rigPlayhead {
+  width: 100%;
+  margin: 7px 0;
+  display: block;
+  appearance: none;
+  height: 5px;
+  background: linear-gradient(
+    to right,
+    var(--line) var(--begin),
+    var(--accent) var(--begin),
+    var(--accent) var(--end),
+    var(--line) var(--end)
+  );
+  border-radius: 6px;
+  cursor: pointer;
+}
+#rigPlayhead::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--accent);
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.marks {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto;
+  gap: 4px;
+  align-items: center;
+  padding-top: 3px;
+}
+#trimAction .marks input {
+  height: 27px;
+  min-width: 0;
+  width: 100%;
+  padding: 1px 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.marks input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.modelBody .mixRange output {
+  min-width: 53px;
+}
+#modelFields .modelTrim {
+  display: inline-flex;
+  margin: 1px 8px 2px 0;
+  gap: 5px;
+}
+#modelFields .modelTrim input {
+  margin: 0;
+}
+@media (max-height: 870px) {
+  .editorModel .previewPin #rigFull,
+  .editorModel .previewPin #modelEdges {
+    height: clamp(102px, 16dvh, 144px);
+  }
+  .editorModel .modelChoice select {
+    height: 28px;
+  }
+  .editorModel .modelRange {
+    height: 26px;
+  }
+  .editorModel .modelDivider {
+    margin: 5px 0;
+    padding-top: 6px;
+  }
+  .modelBody .actions {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 375px) {
+  .rateSet button,
+  .modelTabs .rateSet button {
+    width: 30px;
+    font-size: 12px;
+  }
+  #previewStats {
+    font-size: 11px;
+  }
+  .marks .link {
+    padding-inline: 1px;
+  }
+  .modelCaption span {
+    font-size: 11px;
+  }
+}
+@media (max-height: 520px) {
+  .previewPin {
+    position: relative;
+    top: 0;
+  }
+}
+
+.modelTabs.framing {
+  margin: 10px 0 0;
+}
+#fitHelp {
+  margin: 4px 0 9px;
+  line-height: 1.5;
+}
+#modelFields .modelTrim[hidden] {
+  display: none;
+}
+#modelEdges span {
+  left: 28%;
+  width: 44%;
+  bottom: 4px;
+}
+/* 图集相邻帧隔开一个采样像素。吸附边保留到屏幕最外侧。 */
+.dockStage.localPeek .peekSample i.north {
+  clip-path: inset(0 1px 1px 1px);
+}
+.dockStage.localPeek .peekSample i.west,
+.dockStage.localPeek .peekSample i.east {
+  width: min(var(--figure), 28%);
+  height: auto;
+  max-width: var(--safe-width, 66px);
+}
+.dockStage.localPeek .peekSample i.north {
+  width: min(calc(var(--figure) * 1.4), 37%, 92px);
+}
+@media (max-height: 620px) {
+  .dockStage.localPeek {
+    --safe-width: 48px;
+    min-height: 82px;
+  }
+}
+@media (max-width: 350px) {
+  .framing .dockChoices button {
+    padding-inline: 7px;
+  }
+}

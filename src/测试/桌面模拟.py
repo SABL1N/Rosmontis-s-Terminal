@@ -11,7 +11,7 @@ SOURCE = Path(__file__).resolve().parents[1]
 
 def fixture(file, cache):
     """按构建时的引用顺序内联脚本和样式，保持应用原有内容安全策略。"""
-    if file.name != '团子备忘录.html':
+    if file.name != '记忆终端.html':
         return file
     def inline(match):
         content = (file.parent / (match[1] or match[2])).read_text(encoding='utf-8-sig')
@@ -92,7 +92,7 @@ def setup(page, file, count=1000):
 
 def run_pages(check, name):
     parser = argparse.ArgumentParser(description='离线测试'+name)
-    parser.add_argument('files', nargs='*', type=Path, default=[SOURCE/'团子备忘录.html'])
+    parser.add_argument('files', nargs='*', type=Path, default=[SOURCE/'记忆终端.html'])
     args = parser.parse_args()
     cache = SOURCE.parent / '构建' / '验证' / name
     cache.mkdir(parents=True,exist_ok=True)

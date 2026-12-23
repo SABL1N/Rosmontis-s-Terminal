@@ -1,0 +1,323 @@
+/* 同一个工作区里并列演示三个可吸附的方向。 */
+.themeDialog .dockLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.dockChoices {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--section);
+}
+.dockChoices button {
+  height: 28px;
+  padding: 0 13px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.dockChoices button[aria-pressed='true'] {
+  color: var(--link);
+  background: var(--field);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #17272220;
+}
+.dockChoices.sizes button {
+  height: 25px;
+  padding: 0;
+  width: 32px;
+}
+#peekOptions {
+  margin-top: 10px;
+}
+#dockMotion {
+  gap: 8px;
+  height: 30px;
+}
+#dockMotion span {
+  display: flex;
+  width: 32px;
+  height: 18px;
+  border-radius: 10px;
+  background: var(--muted);
+  align-items: center;
+  padding: 3px;
+}
+#dockMotion span:before {
+  content: '';
+  display: block;
+  background: white;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  transition: transform 0.16s;
+}
+#dockMotion[aria-checked='true'] span {
+  background: var(--accent);
+}
+#dockMotion[aria-checked='true'] span:before {
+  background: var(--on-accent);
+  transform: translateX(14px);
+}
+.dockStage {
+  height: 116px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 100%, var(--field), transparent 75%), var(--section);
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  user-select: none;
+}
+.dockStage > div {
+  display: grid;
+  place-content: center;
+  height: 100%;
+}
+.dockStage .west,
+.dockStage .east,
+.dockStage .north {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dockStage .west {
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dockStage .east {
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dockStage .north {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dockStage:not(.usePeek) .peekSample,
+.dockStage.usePeek .dragonSample,
+.dockStage:not(.ready) .peekCaption,
+.dockStage.ready .loading {
+  display: none;
+}
+.dockStage .peekSample i {
+  width: var(--figure);
+  clip-path: inset(0 0 0 2px);
+  aspect-ratio: 168/268;
+  background: var(--frames) 0 0 /400% auto no-repeat;
+}
+.dockStage .peekSample i.west {
+  transform: translateY(-50%) scaleX(-1);
+}
+.dockStage .peekSample i.north {
+  width: calc(var(--figure) * 1.4);
+  aspect-ratio: 168/128;
+  background-position: 66.666667% 0;
+}
+.peekCaption {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  right: 0;
+}
+.dockStage:hover:not(.returned) .peekSample i {
+  background-position: 33.333333% 0;
+}
+.dockStage:hover:not(.returned) .peekSample i.north {
+  background-position: 100% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dockStage:not(.still) .peekSample i {
+    animation: peekBreathe 2s ease-in-out alternate infinite;
+  }
+  .dockStage:not(.still) .peekSample i.north {
+    animation-name: peekNod;
+  }
+}
+@keyframes peekBreathe {
+  to {
+    translate: 0 2px;
+  }
+}
+@keyframes peekNod {
+  to {
+    translate: 0 -2px;
+  }
+}
+.themeDialog .actions {
+  margin-top: 15px;
+}
+.themeDialog .actions .btn {
+  height: 33px;
+  min-width: 72px;
+}
+@media (max-width: 355px) {
+  .dockChoices button {
+    padding-inline: 8px;
+  }
+  .dockChoices.sizes button {
+    width: 25px;
+  }
+  .themeDialog .dockLine,
+  #dockMotion {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .dockLine h3 {
+    font-size: 13px;
+  }
+}
+/* 衣橱的全身和三向预览取自同一张透明姿势表。 */
+#wardrobe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0 0 10px;
+}
+#wardrobe[hidden] {
+  display: none;
+}
+.skinCard {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 2px;
+  padding: 6px 0 5px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--muted);
+  font-size: 13px;
+}
+.skinCard .ico {
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  stroke-width: 2.6;
+  opacity: 0;
+}
+.skinCard[aria-pressed='true'] {
+  color: var(--link);
+  font-weight: 600;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--soft);
+}
+.skinCard[aria-pressed='true'] .ico {
+  opacity: 1;
+}
+.skinCard:hover {
+  background: var(--hover);
+  border-color: var(--focus);
+}
+.skinCard i {
+  height: clamp(62px, 12dvh, 98px);
+  aspect-ratio: 256/296;
+  display: block;
+  background: var(--frames) 0 100% /262.5% auto no-repeat;
+  transition: transform 0.15s;
+}
+.skinCard:hover i {
+  transform: translateY(-2px);
+}
+@media (max-width: 366px) {
+  #wardrobe {
+    gap: 7px;
+  }
+  .skinCard .ico {
+    top: 4px;
+    right: 4px;
+  }
+  .skinCard i {
+    max-height: 74px;
+  }
+}
+@media (max-height: 580px) {
+  .skinCard i {
+    height: 54px;
+  }
+  .skinCard {
+    font-size: 12px;
+    padding: 3px 0 2px;
+    gap: 0;
+  }
+
+  .dockStage {
+    height: 99px;
+  }
+  .dockStage .peekSample i {
+    width: calc(var(--figure) * 0.83);
+  }
+  .dockStage .peekSample i.north {
+    width: calc(var(--figure) * 1.15);
+  }
+  .peekCaption {
+    bottom: 5px;
+  }
+}
+@media (max-height: 470px) {
+  #wardrobe {
+    gap: 5px;
+  }
+  .dockStage {
+    height: 88px;
+  }
+  .skinCard i {
+    height: 46px;
+  }
+  .skinCard {
+    padding: 2px 0;
+  }
+  .themeDialog .actions {
+    margin: 8px 0 0;
+  }
+}
+
+#openDockStyle {
+  color:var(--link);background:var(--selected);border-radius:8px;
+  margin-left:auto;gap:6px;font-size:12px;padding:0 8px;height:28px;font-weight:500;
+}
+#openDockStyle:hover {box-shadow:inset 0 0 0 1px var(--accent)}
+#openDockStyle span {padding-left:6px;border-left:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}
+#openDockStyle .ico {width:15px;height:15px}
+#openDockStyle .xs {transform:rotate(-90deg);width:12px}
+.dockDialog .dialogHead + .dockLine {margin:0 0 12px}
+#backToThemes {margin-right:auto;color:var(--link);font-size:13px;padding:4px}
+.dockStage:not(.usePeek) {height:clamp(120px,23dvh,173px);background:linear-gradient(to bottom,var(--section),var(--field))}
+.dragonSample i {pointer-events:none;background-size:contain;background-position:center;background-repeat:no-repeat;transition:width .2s}
+.dragonSample .dragonSide {width:calc(var(--dragon)*1.12);aspect-ratio:190/310}
+.dragonSample .east {scale:-1 1}
+.dragonSample .dragonTop {width:calc(var(--dragon)*1.8);aspect-ratio:326/193}
+.dragonSample .dragonDemo {position:absolute;inset:auto 0 0;margin:auto;width:calc(var(--dragon)*1.69);aspect-ratio:292/210}
+#dragonExamples {text-align:center;margin:10px auto 0}
+#dragonExamples .dockChoices {display:inline-flex}
+#dragonExamples button {font-size:12px;padding:0 11px}
+#dragonExamples p,#floorNote {color:var(--muted);font-size:12px;margin:8px 0 2px;text-align:center}
+@media(max-height:590px),(max-width:350px){
+
+ .dragonSample .dragonSide {width:calc(var(--dragon)*.78)}
+ .dragonSample .dragonTop {width:calc(var(--dragon)*1.3)}
+ .dragonSample .dragonDemo {width:calc(var(--dragon)*1.24)}
+ #dragonExamples button {padding:0 8px}
+}
+.dockDialog .actions {gap:8px}
+.dockDialog .actions .btn {font-size:13px;min-width:0}
+#manageModels {display:inline-flex;align-items:center}
+@media (max-width:355px) {
+  #openDockStyle {padding:0 6px;gap:4px}
+  #openDockStyle span {display:none}
+  .dockDialog .actions .btn {padding:0 8px;gap:4px}
+  .dockDialog .actions {gap:5px}
+  #backToThemes {font-size:12px}
+}

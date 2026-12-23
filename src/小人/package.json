@@ -1,0 +1,14 @@
+{
+  "name": "memo-spine-poses",
+  "version": "1.9.0",
+  "private": true,
+  "scripts": { "engine":"node 导入器/build.cjs", "bake": "node bake.cjs" },
+  "devDependencies": {
+    "@pixi-spine/runtime-3.8": "4.0.6",
+    "@pixi-spine/base": "4.0.6",
+    "pixi.js": "7.4.3",
+    "esbuild": "0.28.2",
+    "@pixi/math": "7.4.3",
+    "sharp": "0.34.5"
+  }
+}

@@ -1,12 +1,17 @@
 # 使用 PowerShell 7 编译。运行时不需要 SDK、PowerShell 或此目录。
 param([string]$SdkPath='', [string]$OutputFolder='')
 $ErrorActionPreference='Stop'
-$appName='团子备忘录'
+$appName='记忆终端'
 $version='1.0.4402.50'
 $expected='CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B'
 $root=Split-Path $PSScriptRoot -Parent
 $buildDir=Join-Path $root '构建'
 if(!$OutputFolder){$OutputFolder=Join-Path $root '发布'}
+# 优先使用随源码保存的运行库和许可文件。若缺失，回退到固定版本的 NuGet 包。
+if(!$SdkPath){
+    $local=Join-Path (Split-Path $PSScriptRoot -Parent) ("依赖\WebView2-"+$version)
+    if(Test-Path -LiteralPath (Join-Path $local 'lib\net462\Microsoft.Web.WebView2.Core.dll')){$SdkPath=$local}
+}
 if(!$SdkPath){
     $SdkPath=Join-Path $buildDir ('WebView2-'+$version)
     New-Item -ItemType Directory -Force -Path $SdkPath | Out-Null
@@ -43,9 +48,8 @@ try {
     $env:TEMP=$env:TMP=$stage
     Write-EmbeddedPage "$appName.html" $entry
     Write-EmbeddedPage '文档.html' $document
-    $flags=@('/nologo','/target:winexe','/platform:anycpu','/codepage:65001','/optimize+','/r:System.Web.Extensions.dll','/r:System.Security.dll',
-        "/win32icon:$PSScriptRoot\悬浮窗.ico","/out:$out","/resource:$entry,memo.html","/resource:$document,document.html",
-        "/resource:$root\LICENSE,LICENSE")
+    $flags=@('/nologo','/target:winexe','/platform:anycpu','/codepage:65001','/optimize+','/r:System.Web.Extensions.dll','/r:System.Security.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll',
+        "/win32manifest:$PSScriptRoot\app.manifest","/win32icon:$PSScriptRoot\悬浮窗.ico","/out:$out","/resource:$entry,memo.html","/resource:$document,document.html")
     foreach($lib in 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll'){
         $path=Join-Path $SdkPath "lib\net462\$lib"
         $flags+="/r:$path"
@@ -56,9 +60,18 @@ try {
         $flags+="/resource:$path,loader.$arch"
     }
     foreach($name in 'LICENSE.txt','NOTICE.txt'){$flags+="/resource:$SdkPath\$name,WebView2.$name"}
+    foreach($skin in 'collab','school','casual'){
+        $pose=Join-Path $PSScriptRoot "小人\$skin.motion"
+        $flags+="/resource:$pose,$skin.motion"
+    }
+    $flags+="/resource:$PSScriptRoot\龙泡泡\dragon.motion,dragon.motion"
+    foreach($demo in 'walk','nap','spice'){
+        $flags+="/resource:$PSScriptRoot\龙泡泡\dragon.$demo.webp,dragon.$demo.webp"
+    }
     $sources='独立版.cs','嵌入页面.cs','文档入口.cs','文档主题.cs','文档窗口.cs','文档链接.cs','Markdown文件.cs',
         '数据文件.cs','自动备份.cs','账密保护.cs','本地图片.cs','图片剪贴板.cs',
-        '桌面悬浮.cs','全屏检测.cs','团子绘制.cs','团子动效.cs','全局快捷键.cs'
+        '桌面悬浮.cs','全屏检测.cs','龙泡泡.cs','龙泡泡互动.cs','全局快捷键.cs',
+        '探头小人.cs','本地模型.cs','动画播放.cs','帧调度.cs','小人悬浮.cs'
     foreach($file in $sources){$flags+=(Join-Path $PSScriptRoot $file)}
     & $compiler @flags
     if($LASTEXITCODE){throw '编译失败。'}

@@ -744,3 +744,15 @@ dialog #toast{pointer-events:auto}
   footer{margin-top:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 龙泡泡与文字分开排版。版本单独排版，页面标题只取产品名。 */
+.brand {padding:0 10px 0 15px;gap:0}
+.brand .terminalMark {object-fit:contain;margin-right:5px;flex:none}
+.brand .wordmark {font-size:16px;line-height:19px;letter-spacing:.02em}
+.brand .wordmark::after {content:attr(data-version);display:block;font:500 10px/12px "Segoe UI",sans-serif;letter-spacing:.1em;color:var(--muted)}
+@media (min-width:881px) and (max-width:1100px),(max-width:295px){
+  .brand {padding:0 6px 0 12px}
+  .brand .terminalMark{width:26px;height:23px;margin-right:4px}
+  .brand .icon{width:24px}
+}
+@media(max-width:260px){.brand .terminalMark{display:none}}
