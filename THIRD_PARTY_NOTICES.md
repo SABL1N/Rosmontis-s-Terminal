@@ -48,11 +48,11 @@
 [LICENSE](LICENSE) 及上文的 MIT、BSD 等许可是就对应代码与第三方运行库而言，不包含仓库中的角色、贴图、图标及动画素材。这些素材不进入公有领域，也不随上述代码许可授权提取或再利用。
 
 - 龙泡泡角色及相关素材（`src/龙泡泡/`、程序内嵌的龙泡泡动画与贴图、[README 动图](docs/images/dragon.gif)）的版权归鹰角网络所有。
-- 丰川祥子角色及相关素材（内置小人模型及相关展示动图）的版权归 Bushiroad 所有。
+- 丰川祥子角色及相关素材（内置小人模型及[首页展示动图](README.md#丰川祥子)）的版权归 Bushiroad 所有。
 - `src/小人/` 中的内置演示角色与示例模型（包括 `build_char_4182_oblvns_avemujica#1.*`、`黍/原素材/` 等）以及 `src/图标/` 中的界面插画与图标，权利归各自权利人所有。
 - `src/悬浮窗.ico`、界面内联 SVG 与由[生成预览脚本](src/龙泡泡/生成预览.cjs)导出的缩略图随程序展示；第三方如需另行提取、修改或再利用，应自行向权利人取得许可。
 
-本改版是 [AncientPot/DangoMemo](https://github.com/AncientPot/DangoMemo) 的独立改版，不是上游官方发布。本改版与鹰角网络、Esoteric Software 或其他权利人之间不存在官方隶属或背书关系。
+本改版是 [AncientPot/DangoMemo](https://github.com/AncientPot/DangoMemo) 的独立改版，不是上游官方发布。本改版与鹰角网络、Bushiroad、Esoteric Software 或其他权利人之间不存在官方隶属或背书关系。
 
 ## 图标
 
