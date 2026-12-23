@@ -61,4 +61,17 @@
 
 [自定义 Spine 角色](docs/使用说明.md#自定义角色) · [开发说明](docs/开发说明.md) · [MIT 许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-<p align="center">基于 <a href="https://github.com/AncientPot/DangoMemo">AncientPot / DangoMemo</a> 改版，由 <a href="https://github.com/SABL1N">@SABL1N</a> 独立维护。</p>
+## 贡献者
+
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/SABL1N"><img src="https://avatars.githubusercontent.com/u/186798980?v=4" width="64" height="64" alt="SABL1N"><br><strong>@SABL1N</strong></a><br>
+      <sub>记忆终端 · 改版与维护</sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/AncientPot"><img src="https://avatars.githubusercontent.com/u/163557476?v=4" width="64" height="64" alt="AncientPot"><br><strong>@AncientPot</strong></a><br>
+      <sub><a href="https://github.com/AncientPot/DangoMemo">DangoMemo</a> · 原作者</sub>
+    </td>
+  </tr>
+</table>
