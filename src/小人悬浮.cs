@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
-// 小人只接管左右和顶部。底边和自由拖动始终使用龙泡泡。
+// 同一只小人负责贴边、拖动和任务栏行走。
 internal sealed partial class DesktopDock {
     readonly PeekHover pointer=new PeekHover();
     Bitmap figureFrame;
@@ -18,8 +18,7 @@ internal sealed partial class DesktopDock {
     Size cachedSize;
     Edge? cachedSide;
     bool FigureMode {get{return figureWidth>0 && figure!=null;}}
-    bool ShowFigure {get{return FigureMode && tabEdge.HasValue && tabEdge!=Edge.Floor;}}
-    string figureHelp="点击展开，拖动可改变位置";
+    bool ShowFigure {get{return FigureMode;}}
     int ParkInterval {get{return FigureMode && animateFigure?250:ScreenInterval;}}
     public void SetFigure(int width,bool animate,string style,SpinePeek prepared=null) {
         bool same=prepared==null&&figure!=null && figure.Style==style;
@@ -39,7 +38,8 @@ internal sealed partial class DesktopDock {
         figureWidth=width;animateFigure=animate;clickedAt=-1;lastClip=-1;
         pointer.Reset();idleElapsed=0;
         ClearPoses();
-        figureHelp=FigureMode?(figure.Local?figure.Profile.name+(animateFigure&&figure.ClickLength>0?" · 点击播放，再点立即展开":" · 点击展开"):"丰川祥子 · 点击展开，拖动可改变位置"):DragonHint;
+        hint.Active=!FigureMode&&!suppressed&&phase!=Phase.Dragging;
+        hint.SetToolTip(this,FigureMode?null:DragonHint);
         if(phase==Phase.Folded&&!suppressed){
             ResetFigure();resetMotion=true;
             timer.Interval=ParkInterval;
@@ -48,6 +48,8 @@ internal sealed partial class DesktopDock {
     }
     void Hover(bool next) {
         if(suppressed||!ShowFigure||phase!=Phase.Folded)return;
+        // 行走时角色也可能主动走到静止的鼠标下，统一由每帧位置更新处理。
+        if(edge==Edge.Floor&&animateFigure)return;
         // 分层窗口的透明区域会随动画改变，不能把轮廓移动造成的 Leave 视为鼠标离开。
         if(!next&&animateFigure&&Bounds.Contains(Cursor.Position))return;
         if(!pointer.Move(next,clock.ElapsedMilliseconds,animateFigure,figure.HoverMs))return;
@@ -61,7 +63,7 @@ internal sealed partial class DesktopDock {
         return side==Edge.Left?0:side==Edge.Top?1:side==Edge.Floor?4:2;
     }
     void ResetFigure(){
-        arrivalAt=clock.ElapsedMilliseconds;clickedAt=-1;lastClip=-1;lastPose=-1;
+        arrivalAt=clock.ElapsedMilliseconds;floorTime=arrivalAt;walkSeconds=0;useMovePose=false;clickedAt=-1;lastClip=-1;lastPose=-1;
         pointer.Reset();idleElapsed=0;
         checkScreenAt=arrivalAt+ScreenInterval;
         ResetMetrics();

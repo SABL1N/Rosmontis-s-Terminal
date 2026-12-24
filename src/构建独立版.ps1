@@ -71,7 +71,7 @@ try {
     $sources='独立版.cs','嵌入页面.cs','文档入口.cs','文档主题.cs','文档窗口.cs','文档链接.cs','Markdown文件.cs',
         '数据文件.cs','自动备份.cs','账密保护.cs','本地图片.cs','图片剪贴板.cs',
         '桌面悬浮.cs','全屏检测.cs','龙泡泡.cs','龙泡泡互动.cs','全局快捷键.cs',
-        '探头小人.cs','本地模型.cs','动画播放.cs','帧调度.cs','小人悬浮.cs'
+        '探头小人.cs','本地模型.cs','动画播放.cs','帧调度.cs','小人悬浮.cs','小人行走.cs'
     foreach($file in $sources){$flags+=(Join-Path $PSScriptRoot $file)}
     & $compiler @flags
     if($LASTEXITCODE){throw '编译失败。'}

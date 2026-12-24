@@ -183,7 +183,7 @@ async function makeSkin(style,s,baseImage){
  function replace(key,name,t){
    const waist=bone('Waist'),chest=bone('Chest'),head=bone('Head');
    const lean=(66-head.getWorldRotationX())*rad;
-   const sway=Math.sin(t*Math.PI+(name==='Relax'?0:1));
+   const sway=name==='Move'?Math.sin(t*Math.PI*2.4):Math.sin(t*Math.PI+(name==='Relax'?0:1));
    switch(key){
      case 'F_Hair':
        if(school)return ['original',piece('mane',bone('R_Tail'),-4,-5,-.045+.04*sway),

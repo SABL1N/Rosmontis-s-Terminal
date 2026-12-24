@@ -1,39 +1,17 @@
 'use strict';
 
 const modelPreview = (() => {
-  // 与原生窗口使用相同的旋转方向和留白。轮廓包括全部选段及当前帧。
-  function frameView(outline, w, h, e, edge, over, swing, sway) {
-    const top = edge === 1,
-      portrait = edge < 0,
-      base = e.angle;
-    const ang = base + (sway ? swing * (top ? 2.4 : 1.5) - (top ? 0 : over * 2) : 0);
-    let l = Infinity,
-      r = -Infinity,
-      t = Infinity,
-      b = -Infinity;
-    const angles = sway ? [base, base - (top ? 2.4 : 3.5), base + (top ? 2.4 : 1.5)] : [base];
-    for (const a of angles) {
-      const co = Math.cos((a * Math.PI) / 180),
-        si = Math.sin((a * Math.PI) / 180);
-      for (const [u, v] of outline) {
-        const x = u * co - v * si,
-          y = u * si + v * co;
-        l = Math.min(l, x);
-        r = Math.max(r, x);
-        t = Math.min(t, y);
-        b = Math.max(b, y);
-      }
+  // 动作预览居中展示完整模型，三个停靠方向只使用贴边取景。
+  function portraitView(outline, w, h) {
+    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+    for (const [x, y] of outline) {
+      l = Math.min(l, x);
+      r = Math.max(r, x);
+      t = Math.min(t, y);
+      b = Math.max(b, y);
     }
-    const pad = portrait ? 9 : 6;
-    const z =
-      ((Math.min((w - 2 * pad) / Math.max(1, r - l), (h - 2 * pad) / Math.max(1, b - t)) * e.zoom) / 100) *
-      (portrait ? 1 : 0.977);
-    const dx = Math.max(0, (w - (r - l) * z) / 2 - pad),
-      dy = Math.max(0, (h - (b - t) * z) / 2 - pad);
-    const mx = e.mirror ? -1 : 1;
-    const x = w / 2 + (dx * e.x) / 100 + 2 * swing - (mx * (l + r) * z) / 2;
-    const y = h / 2 + (dy * e.y) / 100 + 1.7 * swing - ((t + b) * z) / 2;
-    return { x, y, z, mx, ang };
+    const z = Math.min((w - 18) / Math.max(1, r - l), (h - 18) / Math.max(1, b - t));
+    return { x: (w - (l + r) * z) / 2, y: (h - (t + b) * z) / 2, z };
   }
   // 沿屏幕边缘测量。法线 d 朝屏幕内部，切线 a 沿屏幕边走。
   // 只对 d >= 0 的轮廓与边界交点取范围，屏外部分仍自然隐藏。
@@ -101,12 +79,10 @@ const modelPreview = (() => {
     ctx.imageSmoothingQuality = 'high';
     ctx.scale(canvas.width / w, canvas.height / h);
     const swing = cfg.sway && !portrait ? Math.sin(phase * Math.PI) : 0;
-    if (portrait || cfg.whole) {
-      const e = portrait ? { x: 0, y: 0, zoom: 100, angle: 0, mirror: false } : cfg.wholeEdges[edge];
-      const { x, y, z, mx, ang } = frameView(outline, w, h, e, edge, over, swing, cfg.sway && !portrait);
+    if (portrait) {
+      const { x, y, z } = portraitView(outline, w, h);
       ctx.translate(x, y);
-      ctx.scale(mx * z, z);
-      ctx.rotate((ang * Math.PI) / 180);
+      ctx.scale(z, z);
     } else {
       const scene = peekView(outline, w, h, cfg.edges[edge], edge, over, swing, cfg.sway);
       if (!scene) {

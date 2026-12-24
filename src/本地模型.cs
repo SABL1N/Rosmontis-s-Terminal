@@ -25,7 +25,6 @@ internal sealed class ModelProfile {
     public bool? whole {get;set;}
     public bool fixedScale {get;set;}
     public string edgeMode {get;set;}
-    public EdgeView[] wholeEdges {get;set;}
     public int[] starts {get;set;}
     public int[] ends {get;set;}
     public int? blendMs {get;set;}
@@ -46,16 +45,8 @@ internal sealed class ModelProfile {
             if(from<0||to<0||from>180000||to>180000||(to>0&&to<=from))
                 throw new InvalidDataException("动作起止时间有误。");
         }
-        // v1.8 / v1.8.1 会自动保存 whole=true。升级先恢复原探头，保留两组微调参数。
-        whole=edgeMode=="whole";
-        edgeMode=whole==true?"whole":"peek";
-        if(wholeEdges==null)wholeEdges=new[]{
-            new EdgeView{angle=10,zoom=100},new EdgeView{angle=180,zoom=100},
-            new EdgeView{angle=10,zoom=100,mirror=true}};
-        if(wholeEdges.Length!=3)throw new InvalidDataException("全身参数不完整。");
-        foreach(var e in wholeEdges)
-            if(e==null||e.x< -100||e.x>100||e.y< -100||e.y>100||e.angle< -180||e.angle>180||e.zoom<40||e.zoom>100)
-                throw new InvalidDataException("全身参数超出范围。");
+        // 读取旧包时统一使用它原有的三向贴边参数，保留旧版预览引擎需要的字段。
+        whole=false;edgeMode="peek";
         foreach(var e in edges)
             if(e==null||e.x< -140||e.x>140||e.y< -160||e.y>160||e.angle< -180||e.angle>180||e.zoom<40||e.zoom>180)
                 throw new InvalidDataException("探头参数超出范围。");
@@ -282,10 +273,9 @@ internal sealed partial class SpinePeek {
     // 同一方向的所有动作共用一套参数。待机决定比例，全部选段决定透明窗口的外扩范围。
     sealed class View { public float w,h,x,y,z,fit; }
     readonly View[] views=new View[5];
-    // 保留旧模型的底部视角以兼容离线渲染。桌面底边固定使用龙泡泡。
+    // 保留旧模型的底部视角以兼容离线渲染。桌面底边另用行走视图。
     readonly ModelProfile.EdgeView floorView=new ModelProfile.EdgeView{zoom=100};
     float nativeScale;
-    public bool Whole {get{return Local&&Profile.whole!=false;}}
     public bool ReserveMeter;
 
     // 1.8.2 及以前的缓存将不同动作分别归一化。这里只校正读入的网格，保留磁盘上的旧包。
@@ -369,10 +359,10 @@ internal sealed partial class SpinePeek {
         return RectangleF.FromLTRB(l,t,r,b);
     }
     View FullView(List<PointF> idleHull,List<PointF> total,int edge){
-        bool portrait=edge==3,top=edge==1;
-        var e=edge==4?floorView:portrait?new ModelProfile.EdgeView{zoom=100}:Profile.wholeEdges[edge];
+        bool portrait=edge==3;
+        var e=floorView;
         var rest=FullRange(idleHull,edge,e);
-        float w=portrait?384:top?296:210,h=portrait?444:top?224:334,pad=portrait?9:6;
+        float w=portrait?384:210,h=portrait?444:334,pad=portrait?9:6;
         float z=Math.Min((w-2*pad)/Math.Max(1,rest.Width),(h-2*pad)/Math.Max(1,rest.Height))*e.zoom/100*(portrait?1:.977f);
         float dx=Math.Max(0,(w-rest.Width*z)/2-pad),dy=Math.Max(0,(h-rest.Height*z)/2-pad);
         float x=w/2+dx*e.x/100-(rest.Left+rest.Right)*z/2;
@@ -381,7 +371,7 @@ internal sealed partial class SpinePeek {
             var all=FullRange(total,edge,e);
             float l=Math.Max(0,12-x-all.Left*z),r=Math.Max(0,x+all.Right*z+12-w);
             float t=Math.Max(0,12-y-all.Top*z),b=Math.Max(0,y+all.Bottom*z+12-h);
-            if(top||edge==4)l=r=Math.Max(l,r);else t=b=Math.Max(t,b);
+            l=r=Math.Max(l,r);
             x+=l;y+=t;w+=l+r;h+=t+b;
         }
         return new View{w=w,h=h,x=x,y=y,z=z,fit=1};
@@ -390,21 +380,21 @@ internal sealed partial class SpinePeek {
         var rest=Outline(custom[0],new List<PointF>());
         if(rest.Count==0)throw new InvalidDataException("待机动作没有可见的网格。");
         var total=Outline(custom[2],Outline(custom[1],rest));
-        for(int e=0;e<3;e++)views[e]=Whole?FullView(rest,total,e):PeekView(rest,total,e);
+        for(int e=0;e<3;e++)views[e]=PeekView(rest,total,e);
         views[3]=FullView(rest,rest,3);
         views[4]=FullView(rest,total,4);
     }
     public Size WindowSize(int edge,int size,int dpi,bool meter){
         var v=views[edge];
-        nativeScale=size*((Whole||edge==4)?(edge==1?1.72f:1.4f):1f)*dpi/(210*96);
+        nativeScale=size*(edge==4?1.4f:1f)*dpi/(210*96);
         nativeScale=Math.Min(nativeScale,1536f/Math.Max(v.w,v.h));
         return new Size(Math.Max(1,(int)Math.Ceiling(v.w*nativeScale)),
             Math.Max(1,(int)Math.Ceiling(v.h*nativeScale))+(meter?27:0));
     }
     void DrawLocal(Graphics g,Rectangle box,int edge,Part[] frame,float over,float arrival,float sway,bool fast){
         var v=views[edge];bool top=edge==1;
-        bool full=Whole||edge==4;
-        var e=edge==4?floorView:full?Profile.wholeEdges[edge]:Profile.edges[edge];
+        bool full=edge==4;
+        var e=full?floorView:Profile.edges[edge];
         int usableH=Math.Max(1,box.Height-(fast&&ReserveMeter?27:0));
         float k=Math.Min(box.Width/v.w,usableH/v.h);
         if(fast&&nativeScale>0)k=Math.Min(k,nativeScale);
@@ -433,7 +423,7 @@ internal sealed partial class SpinePeek {
                 PaintLocal(g,new Rectangle(0,0,w,h),e,0,0,0,0);
                 int hits=0;
                 for(int i=3;i<pixels.Length;i+=4)if(pixels[i]>64)hits++;
-                if(hits<(Whole?8:40))throw new InvalidDataException(new[]{"左侧","顶部","右侧"}[e]+"看不到待机小人，请调整位置或重置。");
+                if(hits<40)throw new InvalidDataException(new[]{"左侧","顶部","右侧"}[e]+"看不到待机小人，请调整位置或重置。");
             }
         }
     }

@@ -99,12 +99,11 @@ if __name__=='__main__':
         start([{'name':'model.zip','mimeType':'application/zip','buffer':packed.getvalue()}])
         t.wait_for_selector('#rigAct0')
         assert t.input_value('#rigAct0')=='Relax' and t.input_value('#rigAct1')=='Interact'
-        assert t.get_attribute('[data-fit=peek]','aria-pressed')=='true'
+        assert not t.locator('#modelFields [data-fit]').count() and t.locator('#modelEdges canvas').count()==3
         assert t.is_visible('#trimModel')
         t.fill('[data-param=x]','-38')
-        t.click('[data-fit=whole]')
-        assert t.input_value('[data-param=x]')=='0'
-        assert t.get_attribute('[data-param=zoom]','max')=='100'
+        assert t.input_value('[data-param=x]')=='-38'
+        assert t.get_attribute('[data-param=zoom]','max')=='180'
         t.select_option('#rigAct2','Move')
         for hz in [30,60,120,90]:
             t.click(f'[data-preview-rate="{hz}"]')
@@ -137,20 +136,18 @@ if __name__=='__main__':
         print('Clip trim, transition, FPS, meter and live curve segment beyond 180 OK')
         assert cfg['actions']==['Relax','Interact','Move'] and cfg['speed']==135
         assert cfg['loop']==[True,False,False]
-        assert cfg['edgeMode']=='whole' and cfg['whole'] and cfg['wholeEdges'][0]['x']==-15 and cfg['trim'] and (w,h)==(736,736)
-        assert cfg['edges'][0]['x']==-38
+        assert cfg['edgeMode']=='peek' and not cfg['whole'] and 'wholeEdges' not in cfg and cfg['trim'] and (w,h)==(736,736)
+        assert cfg['edges'][0]['x']==-15
         t.evaluate("localModels.edit('m'+'2'.repeat(32))")
         t.wait_for_selector('#rigAct1')
-        assert t.get_attribute('[data-fit=whole]','aria-pressed')=='true'
+        assert not t.locator('#modelFields [data-fit]').count() and t.locator('#modelEdges canvas').count()==3
         assert t.input_value('[data-param=x]')=='-15'
-        t.click('[data-fit=peek]')
-        assert t.input_value('[data-param=x]')=='-38'
         t.click('#cancelModel')
-        print('ZIP, .skel, WebP, interaction settings and separate views OK')
+        print('ZIP, .skel, WebP, interaction settings and three edge views OK')
         files=synthetic(t)
         start(files)
         t.wait_for_selector('#rigAct0')
-        assert t.get_attribute('[data-fit=peek]','aria-pressed')=='true'
+        assert not t.locator('#modelFields [data-fit]').count() and t.locator('#modelEdges canvas').count()==3
         assert t.input_value('#rigAct0')=='Sway' and not t.is_visible('#trimModel')
         t.select_option('#rigSkin','Blue')
         t.select_option('#rigAct1','Spin')
@@ -183,9 +180,9 @@ if __name__=='__main__':
         t.wait_for_selector('#rigAct0')
         assert t.input_value('#rigAct0')=='Relax' and t.input_value('#rigAct1')=='Interact'
         t.select_option('#rigAct2','Move')
-        t.click('[data-fit=whole]')
+        assert not t.locator('#modelFields [data-fit]').count()
         cfg,w,h=finish()
-        assert cfg['actions']==['Relax','Interact','Move'] and cfg['whole'] and (w,h)==(320,256)
+        assert cfg['actions']==['Relax','Interact','Move'] and not cfg['whole'] and (w,h)==(320,256)
         assert not errors, errors
-        print('PASS 独立龙泡泡 ZIP 重新导入、全身预览与动作缓存')
+        print('PASS 独立龙泡泡 ZIP 重新导入、贴边预览与动作缓存')
         b.close()

@@ -71,7 +71,7 @@ internal sealed partial class DesktopDock : Form
     readonly System.Threading.Tasks.Task<SpinePeek> dragonLoad=System.Threading.Tasks.Task.Run(()=>SpinePeek.OpenDragon());
     int dragonSize=72,dragonRate=60;
     bool dragonMotion=true;
-    bool ParkedFigure {get{return FigureMode&&edge!=Edge.Floor;}}
+    bool ParkedFigure {get{return FigureMode;}}
     bool PulseActive {get{return !ParkedFigure||animateFigure;}}
     long dragonMeterAt;
     int dragonFrames;
@@ -125,10 +125,9 @@ internal sealed partial class DesktopDock : Form
     // 短暂经过时不挡住悬浮角色的视线。
     void ConfigureHint()
     {
-        const string text="点击展开，拖动可改变位置";
         hint.InitialDelay=850;
         hint.ReshowDelay=55;
-        hint.SetToolTip(this,text);
+        hint.SetToolTip(this,DragonHint);
         if (SystemInformation.HighContrast) return;
         hint.OwnerDraw=true;
         hint.Popup+=(s,e)=>{
@@ -444,7 +443,7 @@ internal sealed partial class DesktopDock : Form
         // 游戏可能临时改变了分辨率。按原停靠点重新计算，恢复过程中不激活窗口。
         Screen screen=Screen.FromRectangle(work);
         SetDisplay(screen.WorkingArea,DpiAt(new Point(screen.Bounds.Left+1,screen.Bounds.Top+1)));
-        hint.Active=true;
+        hint.Active=!FigureMode;
         // WinForms 在首次 Show 后还会尝试聚焦活动控件。仅在恢复显示的同步调用内阻止聚焦。
         Form target=phase==Phase.Folded ? this : host;
         bool enabled=target.Enabled;
@@ -500,7 +499,7 @@ internal sealed partial class DesktopDock : Form
                 if(clicking&&now-clickedAt>=figure.ClickLength*1000&&!pressed){
                     clickedAt=-1;afterExpand=TabOpened;Expand();return;
                 }
-                if(resetMotion)PositionTab();
+                if(resetMotion||(edge==Edge.Floor&&animateFigure))PositionTab();
                 else if(!pressed&&animateFigure)DrawFigure(null);
                 return;
             }
@@ -543,6 +542,7 @@ internal sealed partial class DesktopDock : Form
         detached=null;
         nearestDistance=fromTab?DistanceTo(edge,down,work):0;
 
+        if(FigureMode)BeginFigureDrag(fromTab);
         phase=Phase.Dragging;
         pulse.Dispose();pointer.Reset();clickedAt=-1;
         if (!fromTab) host.Hide();
@@ -568,7 +568,12 @@ internal sealed partial class DesktopDock : Form
     {
         float unit=dragDpi/96f;
         // 任务栏上方优先落地，拖到下角也不自动打开面板。
-        if (dragWork.Bottom-pt.Y<=25*unit) return Edge.Floor;
+        float landing=25*unit;
+        if(FigureMode){
+            int size=StandingExtent(Math.Max(1,(int)Math.Round(figureWidth*unit)));
+            landing=Math.Max(landing,figure.DragMargin(size).Height);
+        }
+        if (dragWork.Bottom-pt.Y<=landing) return Edge.Floor;
         if (dragEdge.HasValue && dragEdge!=Edge.Floor) {
             int d=DistanceTo(dragEdge.Value,pt,dragWork);
             nearestDistance=Math.Min(nearestDistance,d);
@@ -607,7 +612,7 @@ internal sealed partial class DesktopDock : Form
     {
         pressed=false;
         Capture=false;
-        hint.Active=true;
+        hint.Active=!FigureMode;
     }
     void Drop(Point pt)
     {
@@ -839,7 +844,7 @@ internal sealed partial class DesktopDock : Form
         }
     }
     void PositionTab(){
-        if(edge==Edge.Floor){
+        if(edge==Edge.Floor&&!FigureMode){
             int half=(DragonPose.Bounds(4,dragonSize,scale).Width+1)/2;
             center=Limit(center,work.Left+half,work.Right-half);
         }
@@ -849,9 +854,10 @@ internal sealed partial class DesktopDock : Form
     void PositionToken(Edge? side,Point pt,Rectangle area){
         bool held=phase==Phase.Dragging;
         int dpi=held&&dragDpi>0?dragDpi:scale;
-        if(FigureMode&&side.HasValue&&side!=Edge.Floor){
-            if(tabEdge!=side || resetMotion)hint.SetToolTip(this,figureHelp);
-            PositionFigure(side.Value,pt,area,dpi);
+        if(FigureMode){
+            if(held)side=null;
+            if(held||side==Edge.Floor)PositionStanding(pt,area,dpi,held);
+            else PositionFigure(side.Value,pt,area,dpi);
             return;
         }
         if(figureFrame!=null){ReleaseToken();resetMotion=true;}

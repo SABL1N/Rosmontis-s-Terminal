@@ -26,7 +26,7 @@ internal static class Program
 {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr mode);
     public const string Name="记忆终端";
-    public const string Version="0.1.1";
+    public const string Version="0.1.5";
     // 存储标识保持稳定，改名后仍沿用自选的数据文件和 WebView2 运行目录。
     public const string StorageId="需求备忘录";
     public static readonly string RuntimeDir=Path.Combine(

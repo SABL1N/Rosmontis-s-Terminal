@@ -40,7 +40,6 @@ class Compare{
   var map=args.Length>3&&args[3]!="-"?Array.ConvertAll(File.ReadAllLines(args[3]),s=>double.Parse(s,CultureInfo.InvariantCulture)):null;
   int exact=0,floor=0;
   using(var a=new Player(args[0],data,map))using(var b=new Player(args[1],data,map)){
-   bool whole=(bool)b.T.GetProperty("Whole").GetValue(b.Model,null);
    var click=(float)b.T.GetProperty("ClickLength").GetValue(b.Model,null)>0;
    foreach(int e in args.Length>4?new[]{0,1,2,4}:new[]{0,1,2}){
     foreach(int size in new[]{54,72,92}){
@@ -65,7 +64,7 @@ class Compare{
        int hits=0;
        for(int i=3;i<img.Length;i+=4)if(img[i]>64){
         int x=i/4%box.Width,y=i/4/box.Width;
-        if((x==0&&(whole||e!=0))||(y==0&&(whole||e!=1))||(x==box.Width-1&&(whole||e!=2))||y>=box.Height-(meter?27:0)-1)
+        if((x==0&&e!=0)||(y==0&&e!=1)||(x==box.Width-1&&e!=2)||y>=box.Height-(meter?27:0)-1)
          throw new Exception("画面碰到边界 "+e+"/"+size+"/"+clip+"/"+frame);
         hits++;
        }

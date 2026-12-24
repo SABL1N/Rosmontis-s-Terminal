@@ -12,12 +12,32 @@ base.settings.yDown=false;
 const loader=new R.AtlasAttachmentLoader({findRegion:name=>atlas[name]});
 const d=new R.SkeletonBinary(loader).readSkeletonData(new Uint8Array(fs.readFileSync(src+'.skel')));
 const s=new R.Skeleton(d);
+// Move 原动作带有闭眼附件。只取 Relax 睁眼帧的局部骨骼和网格，仍由行走的头部带动。
+const openEyes=new R.Skeleton(d);
+d.findAnimation('Relax').apply(openEyes,0,.25,false,[],1,base.MixBlend.setup,base.MixDirection.mixIn);
+const eyePart=/^F_[LR]_(Eye|Brow)/;
+const eyeBones=openEyes.bones.filter(b=>eyePart.test(b.data.name));
+const eyeSlots=openEyes.slots.filter(p=>eyePart.test(p.data.name));
+function openWalkingEyes(){
+  for(const source of eyeBones){
+    const dest=s.bones[source.data.index];
+    for(const key of ['x','y','rotation','scaleX','scaleY','shearX','shearY'])dest[key]=source[key];
+  }
+  for(const source of eyeSlots){
+    const dest=s.slots[source.data.index];
+    dest.setAttachment(source.attachment);
+    dest.color.setFromColor(source.color);
+    dest.deform.length=source.deform.length;
+    for(let i=0;i<source.deform.length;i++)dest.deform[i]=source.deform[i];
+  }
+}
 function set(name,t){
   s.setToSetupPose();
   d.findAnimation(name).apply(s,0,t,false,[],1,base.MixBlend.setup,base.MixDirection.mixIn);
   // 头部与肩膀反向轻倾，避免贴边时视线跟着身体一起偏转。
   const tilt=name==='Relax'?Math.sin(t*Math.PI):5*Math.min(1,t/.55);
-  s.findBone('F_Head').rotation+=3+tilt;
+  if(name==='Move')openWalkingEyes();
+  else s.findBone('F_Head').rotation+=3+tilt;
   s.updateWorldTransform();
   if(skin&&name==='Interact'){
     // 手腕向脸侧抬起，露出衬衫正中的领结或领带。前臂挂件以新的腕点为终点。
@@ -27,7 +47,7 @@ function set(name,t){
     wrist.matrix.tx+=k*22;wrist.matrix.ty+=k*13;
   }
 }
-const out=Buffer.alloc(16*1024*1024);
+const out=Buffer.alloc(32*1024*1024);
 let pos=0,skin=null;
 function byte(v){out.writeUInt8(v,pos++)}
 function word(v){out.writeUInt16LE(v,pos);pos+=2}
@@ -96,12 +116,16 @@ async function bake(style){
   for(let i=0;i<p.length;i+=4){
     const a=p[i+3]/255,r=p[i];p[i]=Math.round(p[i+2]*a);p[i+1]=Math.round(p[i+1]*a);p[i+2]=Math.round(r*a);
   }
-  word(0xb018); // 内置动作含稳定部件编号
+  word(0xb019); // 内置动作含稳定部件编号
   word(skin?.width??info.width);word(skin?.height??info.height);p.copy(out,pos);pos+=p.length;
   word(72);
   for(let i=0;i<72;i++)frame('Relax',i/18);
   word(28);
   for(let i=0;i<28;i++)frame('Interact',i/20);
+  const move=d.findAnimation('Move');
+  const count=Math.ceil(move.duration*30);
+  word(Math.round(move.duration*1000));word(count);
+  for(let i=0;i<count;i++)frame(move.name,i*move.duration/count);
   const packed=zlib.gzipSync(out.subarray(0,pos),{level:9});
   fs.writeFileSync(path.join(__dirname,style+'.motion'),packed);
   console.log('Spine',d.version,'bones',d.bones.length,'slots',d.slots.length,'raw',pos,style,'compressed',packed.length);

@@ -168,22 +168,35 @@ const modelRepository = (() => {
           // 保留旧包中的待机选项，互动按非循环时间轴求值，包含最后一帧。
           profile.loop = [!!profile.loop[0], false, false];
           delete profile.thumb;
-          await runner.run('open', { files });
+          const model = await runner.run('open', { files });
+          task.animations = model.animations;
           return profile;
         });
       }
       const task = live,
         cfg = await task.ready;
       if (task !== live) return;
+      // 额外动作取原始完整循环，不修改已保存的三项动作或待机坐标系。
+      let { index, total } = m, header = '', options = cfg;
+      if (index === 3 || index === 4) {
+        const name = index === 3 ? 'move' : 'relax';
+        const action = task.animations.find(a => a.name.toLowerCase() === name && a.seconds > 0);
+        if (!action) return reply('0|0|');
+        const ms = Math.max(1, Math.round(action.seconds * 1000));
+        total = Math.min(120, Math.max(2, Math.ceil(ms * 0.03)));
+        header = ms + '|' + total + '|';
+        options = { ...cfg, actions: [...cfg.actions, action.name], loop: [...cfg.loop, true] };
+        index = 3;
+      }
       const buffer = await task.runner.run('segment', {
-        cfg,
-        index: m.index,
-        total: m.total,
+        cfg: options,
+        index,
+        total,
         offset: m.offset,
         amount: m.amount,
       });
       const payload = await to64(new Blob([buffer]));
-      if (task === live) reply(payload);
+      if (task === live) reply(header + payload);
     } catch {
       if (live?.version === m.version && live.id === m.id) resetLive();
       reply('');

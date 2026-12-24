@@ -114,7 +114,7 @@ const dockAppearance = (() => {
         </div>
         <p>悬停抬手 · 右键切换互动 · 左键展开</p>
       </div>
-      <p id="floorNote" hidden>小人停靠在两侧和顶部，底边由龙泡泡行走</p>
+      <p id="floorNote" hidden>拖到任务栏上方行走，悬停互动后会继续走</p>
       <div class="dockLine" id="peekOptions">
         <div class="dockLine"><span>大小</span>
           <div class="dockChoices sizes" role="group" aria-label="悬浮角色大小">

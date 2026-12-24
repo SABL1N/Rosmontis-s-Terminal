@@ -3,7 +3,7 @@
 <p align="center">Windows 贴边备忘录。展开记待办、写草稿、编辑 Markdown，收起后由龙泡泡或丰川祥子陪在屏幕边缘。</p>
 
 <p align="center">
-  <a href="https://github.com/SABL1N/Rosmontis-s-Terminal/releases/download/v0.1.1/Rosmontis-Terminal-v0.1.1-Windows.zip"><strong>下载 Windows 版 · v0.1.1</strong></a>
+  <a href="https://github.com/SABL1N/Rosmontis-s-Terminal/releases/download/v0.1.5/Rosmontis-Terminal-v0.1.5-Windows.zip"><strong>下载 Windows 版 · v0.1.5</strong></a>
   &nbsp;·&nbsp; <a href="https://github.com/SABL1N/Rosmontis-s-Terminal/releases">版本记录</a>
   &nbsp;·&nbsp; <a href="docs/使用说明.md">使用说明</a>
 </p>
@@ -40,7 +40,7 @@
   </tr>
 </table>
 
-无论选哪种样式，把窗口拖到任务栏上方再移开鼠标，龙泡泡都会沿底边散步。
+拖动小人时，角色会从贴边姿势转正。将它放在任务栏上方，角色会沿底边来回走动。鼠标移到丰川祥子身上，她会停步抬手，稍后自动继续走。选用龙泡泡时，移开鼠标即可让它散步。
 
 <details>
 <summary>查看丰川祥子的三套服装</summary>
@@ -53,15 +53,15 @@
 
 </details>
 
-**导入《明日方舟》小人**　打开 **小人管理 → 导入 Spine 小人**，选择本地 ZIP，或同时选中同一组骨骼、图集和贴图。预览动作后点 **保存并使用**。
+**导入《明日方舟》小人**　打开 **小人管理 → 导入 Spine 小人**，选择本地 ZIP，或同时选中同一组骨骼、图集和贴图。预览动作后点 **保存并使用**。小人会在左、右和顶部探头，在底部播放 `Move` 行走。没有这个动作的模型会在底部待机。
 
 <details>
-<summary>查看「黍」的导入与贴边演示</summary>
+<summary>查看「黍」的导入与贴边演示（旧版界面）</summary>
 
 示例使用 `.skel`、`.atlas` 和 `.webp` 三个文件。支持 Spine 3.8（不含 3.8.75），每组素材不超过 32 MB。[查看完整导入说明](docs/使用说明.md#自定义角色)
 
 <p align="center">
-  <img src="docs/images/arknights-shu-import.gif" width="420" alt="从小人管理导入明日方舟角色黍，预览待机和悬停动作，切换贴边探头与全身显示，保存并使用">
+  <img src="docs/images/arknights-shu-import.gif" width="420" alt="从小人管理导入明日方舟角色黍，预览待机和悬停动作，保存并使用">
 </p>
 
 </details>

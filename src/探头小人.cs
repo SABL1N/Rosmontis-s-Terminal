@@ -38,10 +38,11 @@ internal sealed partial class SpinePeek : IDisposable
         using(var stream=new GZipStream(packed,CompressionMode.Decompress))
         using(var reader=new BinaryReader(stream)){
             int header=reader.ReadUInt16();
-            bool ids=header==0xb018;
+            bool ids=header==0xb018||header==0xb019;
             texW=ids?reader.ReadUInt16():header;texH=reader.ReadUInt16();
             texture=reader.ReadBytes(texW*texH*4);
             idle=Read(reader,ids);look=Read(reader,ids);
+            if(header==0xb019){move.ms=reader.ReadUInt16();move.frames=Read(reader,true);move.filled=move.frames.Length;}
         }
     }
     static Part[][] Read(BinaryReader r,bool ids){
@@ -116,6 +117,7 @@ internal sealed partial class SpinePeek : IDisposable
         }
     }
     void Mesh(Part[] frame,float ox,float oy,float angle,float k,bool flip,bool full=false){
+        meshX=ox;meshY=oy;meshK=k;meshAngle=angle;meshMirror=flip;
         double radians=angle*Math.PI/180;
         float co=(float)Math.Cos(radians)*k,si=(float)Math.Sin(radians)*k;
         Vertex[] clip=null;
@@ -140,6 +142,7 @@ internal sealed partial class SpinePeek : IDisposable
         }
     }
     void Blit(Graphics g,Rectangle box){
+        meshBox=box;
         BitmapData bits=surface.LockBits(new Rectangle(0,0,width,height),ImageLockMode.WriteOnly,PixelFormat.Format32bppPArgb);
         try {Marshal.Copy(pixels,0,bits.Scan0,pixels.Length);}
         finally{surface.UnlockBits(bits);}
@@ -175,9 +178,9 @@ internal sealed partial class SpinePeek : IDisposable
         Mesh(Pose(seconds,attention),x*k,y*k,angle,k*zoom,!top&&!left);
         Blit(g,box);
     }
-    Part[] Pose(float seconds,float attention){
+    Part[] Pose(float seconds,float attention,Part[] basis=null){
         float breath=(float)Math.Sin(seconds*Math.PI);
-        var a=Between(idle,seconds*18,true);
+        var a=basis??Between(idle,seconds*18,true);
         if(attention<=0)return a;
         // 抬手只随移入进度前进一次。停留时保留呼吸与轻微的发丝摆动。
         var b=Between(look,attention*(16+.75f*breath),false);

@@ -7,6 +7,8 @@ using System.IO;
 internal sealed class PeekHover {
     public bool Inside {get;private set;}
     public bool Active {get;private set;}
+    const int TransitionMs=445;
+    public const int FloorHoverMs=TransitionMs+600;
     long changed,until;
     float start;
     public void Reset(){
@@ -15,7 +17,7 @@ internal sealed class PeekHover {
     public float Amount(long now,bool animate){
         float end=Active?1:0;
         if(!animate)return end;
-        double t=Math.Min(1,Math.Max(0,(now-changed)/445.0));
+        double t=Math.Min(1,Math.Max(0,(now-changed)/(double)TransitionMs));
         return (float)(start+(end-start)*t*t*(3-2*t));
     }
     void Set(bool next,long now,bool animate){

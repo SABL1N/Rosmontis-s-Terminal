@@ -67,7 +67,7 @@ internal sealed class FramePulse : IDisposable {
 
 internal sealed partial class DesktopDock {
     FramePulse pulse;
-    public bool UsesLiveCurves {get{return !suppressed&&phase==Phase.Folded&&ParkedFigure&&animateFigure&&figure.Local;}}
+    public bool UsesLiveCurves {get{return !suppressed&&(phase==Phase.Folded||phase==Phase.Dragging)&&ParkedFigure&&animateFigure&&figure.Local;}}
     int target=60;
     bool monitor;
     int serial,version,waiting,pendingClip,pendingOffset;
@@ -125,9 +125,17 @@ internal sealed partial class DesktopDock {
     public async void ReceiveCurve(int number,string data){
         if(number==0||number!=waiting||released)return;
         try{
-            object decoded=await Task.Run(()=>SpinePeek.DecodeSegment(data));
+            int ms=0,total=0;
+            bool standing=pendingClip==3||pendingClip==4;
+            if(standing){
+                var fields=data.Split('|');
+                if(fields.Length!=3||!Int32.TryParse(fields[0],out ms)||!Int32.TryParse(fields[1],out total))throw new FormatException();
+                data=fields[2];
+            }
+            object decoded=standing&&ms==0?null:await Task.Run(()=>SpinePeek.DecodeSegment(data));
             if(number!=waiting||released||figure==null)return;
-            figure.StoreSegment(pendingClip,pendingOffset,decoded);
+            if(standing)figure.StoreStanding(pendingClip,pendingOffset,ms,total,decoded);
+            else figure.StoreSegment(pendingClip,pendingOffset,decoded);
         }catch(Exception ex){
             Debug.WriteLine(ex);if(number==waiting)cooldown=clock.ElapsedMilliseconds+5000;
         }finally{if(number==waiting)waiting=0;}
@@ -152,7 +160,7 @@ internal sealed partial class DesktopDock {
             using(var font=new Font("Segoe UI",p,FontStyle.Bold,GraphicsUnit.Pixel))
             using(var fill=new SolidBrush(Color.FromArgb(217,18,37,43)))
             using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center}){
-                var rect=new RectangleF(0,h-1.65f*p,w,1.65f*p);
+                var rect=new RectangleF(0,tabEdge==Edge.Floor?0:h-1.65f*p,w,1.65f*p);
                 g.FillRectangle(fill,rect);
                 g.DrawString(rateText+" FPS",font,Brushes.White,rect,fmt);
             }
@@ -170,8 +178,10 @@ internal sealed partial class DesktopDock {
         }
         long now=clock.ElapsedMilliseconds;
         bool parked=phase==Phase.Folded,active=animateFigure&&parked;
+        bool held=!tabEdge.HasValue;
+        bool standing=held||tabEdge==Edge.Floor;
         int edgeIndex=FigureEdge(tabEdge);
-        if(active&&pointer.Inside)
+        if(active&&!standing&&pointer.Inside)
             pointer.Tick(now,Bounds.Contains(Cursor.Position),clicking);
         int clip=!parked?0:clicking?2:pointer.Active?1:0;
         if(clip!=lastClip){
@@ -186,20 +196,30 @@ internal sealed partial class DesktopDock {
         float mix=active&&figure.BlendTime>0?(float)Math.Min(1,(now-poseAt)/(double)figure.BlendTime):1;
         int step=figure.Step(clip,target,elapsed);
         int key=clip*1000000+step;
-        bool steady=active&&entry>=1&&mix>=1&&PeekHover.Settled(clip,over);
+        bool steady=!standing&&active&&entry>=1&&mix>=1&&PeekHover.Settled(clip,over);
         if(steady&&lastPose==key&&!dest.HasValue&&(lastReady||!figure.Local))return;
         var watch=Stopwatch.StartNew();
         Bitmap display=null;
         bool hit=steady&&cache.TryGetValue(key,out display);
-        bool ready=!figure.Local||figure.HasCurve(clip,step);
-        if(active&&(!hit||step%12>=10))AskCurve(clip,step,now);
+        bool baseStanding=standing&&clip==0;
+        bool ready=!figure.Local||(baseStanding?figure.CanWalk:figure.HasCurve(clip,step));
+        if(baseStanding)AskStanding(now,held);
+        else if(active&&(!hit||step%12>=10))AskCurve(clip,step,now);
         if(hit){
             figure.SetCachedPose(clip,step,target);
         }else{
             using(var g=Graphics.FromImage(figureFrame)){
                 g.Clear(Color.Transparent);
                 figure.ReserveMeter=monitor&&active;
-                figure.RenderStep(g,new Rectangle(0,0,w,h),edgeIndex,clip,target,step,over,arrival,mix,active);
+                if(standing){
+                    lastStandingDraw=now;
+                    bool walk=!held&&useMovePose&&!clicking;
+                    double seconds=!animateFigure?0:clicking?(now-clickedAt)*.001:
+                        walk?walkSeconds:Math.Max(0,(now-relaxStart)*.001);
+                    int meter=figure.ReserveMeter?27:0;
+                    figure.DrawStanding(g,new Rectangle(0,meter,w,Math.Max(1,h-meter)),seconds,standingAngle,
+                        held?dragFlip:facingLeft,held,walk,dragScale,clip,step,target,over,mix);
+                }else figure.RenderStep(g,new Rectangle(0,0,w,h),edgeIndex,clip,target,step,over,arrival,mix,active);
             }
             // 长动作超过预算时仅固定缓存每个循环的一段。避免环形逐出导致每轮全部重画。
             int quota=BitmapBudget/Math.Max(1,w*h*4);

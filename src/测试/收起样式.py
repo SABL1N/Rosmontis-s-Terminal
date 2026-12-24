@@ -22,7 +22,7 @@ def check(page, file):
         original(m);
       };
     }""")
-    assert js("document.title.includes('记忆终端') && $('.wordmark').dataset.version==='0.1.1'")
+    assert js("document.title.includes('记忆终端') && $('.wordmark').dataset.version==='0.1.5'")
     js("$('.terminalMark').decode()")
     click('#openRail')
     click('#themeButton')

@@ -537,9 +537,6 @@
   }
 }
 
-.modelTabs.framing {
-  margin: 10px 0 0;
-}
 #fitHelp {
   margin: 4px 0 9px;
   line-height: 1.5;
@@ -571,8 +568,4 @@
     min-height: 82px;
   }
 }
-@media (max-width: 350px) {
-  .framing .dockChoices button {
-    padding-inline: 7px;
-  }
-}
+

@@ -6,7 +6,6 @@ const localModels = (() => {
   const { paint } = modelPreview;
   const names = ['待机', '悬停', '点击'],
     sides = ['左侧', '顶部', '右侧'];
-  const wholeEdge = i => ({ x: 0, y: 0, angle: i === 1 ? 180 : 10, zoom: 100, mirror: i === 2 });
   const initialEdge = i => ({ x: 0, y: 0, angle: i === 1 ? 180 : 43, zoom: 92, mirror: i === 2 });
   const ranges = [
     ['x', '水平', -140, 140, ''],
@@ -19,7 +18,7 @@ const localModels = (() => {
      <select id="rigSkin" aria-label="模型皮肤"></select></div>
     <div class="previewPin">
     <div class="modelScene">
-     <canvas id="rigFull" width="320" height="352" aria-label="全身预览"></canvas>
+     <canvas id="rigFull" width="320" height="352" aria-label="动作预览"></canvas>
      <div id="modelEdges" aria-label="三个方向的贴边预览">
      ${sides.map((s, i) => `<canvas class="edge${i}" width="${i === 1 ? 296 : 210}" height="${i === 1 ? 224 : 334}" aria-label="${s}"></canvas>`).join('')}
      <span id="edgeCaption">三向探头</span></div>
@@ -30,10 +29,7 @@ const localModels = (() => {
       ${figureOptions.rates.map(f => `<button data-preview-rate="${f}" title="保存后应用到全部小人">${f}</button>`).join('')}</div>
       <span id="previewStats" title="预览的实际帧率与平均绘制耗时">测量中…</span></div>
     </div>
-    <div class="modelTabs framing"><b>贴边显示</b><div id="viewMode" class="dockChoices" role="group" aria-label="贴边显示">
-      <button data-fit="peek">贴边探头</button><button data-fit="whole">全身显示</button>
-    </div></div>
-    <div class="modelHint" id="fitHelp"></div>
+    <div class="modelHint" id="fitHelp">左、右和顶部贴边探头。底部自动播放 Move 行走，缺少该动作时原地待机。</div>
     <div class="modelCaption">动作设置 <span>目标帧率保存后对全部小人生效</span></div>
     ${names
       .map(
@@ -179,10 +175,10 @@ const localModels = (() => {
         loop: [true, false, false],
         edges: sides.map((_, i) => initialEdge(i)),
       };
-    // 旧包的 whole=true 曾是默认值，沿用保存的探头参数；全身选项可随时切回。
-    cfg.whole = cfg.edgeMode === 'whole';
-    cfg.edgeMode = cfg.whole ? 'whole' : 'peek';
-    cfg.wholeEdges = cfg.wholeEdges || sides.map((_, i) => wholeEdge(i));
+    // 旧版引擎按 whole=false 生成贴边裁剪预览。四边行为固定，不再保存第二组参数。
+    cfg.whole = false;
+    cfg.edgeMode = 'peek';
+    delete cfg.wholeEdges;
 
     cfg.loop = [!!cfg.loop[0], false, false];
     delete cfg.thumb;
@@ -195,24 +191,14 @@ const localModels = (() => {
     return cfg;
   }
 
-  function bindFraming(cfg, canTrim, edges, player) {
+  function bindFraming(cfg, edges, player) {
     let edge = 0;
-    const activeEdges = () => (cfg.whole ? cfg.wholeEdges : cfg.edges);
-    const trim = $('#trimModel'),
-      draw = player.draw;
+    const draw = player.draw;
     const flip = $('#flipModel'),
       mirror = $('#mirrorEdge');
     function syncEdge(i) {
       edge = i;
-      const e = activeEdges()[i];
-      const whole = cfg.whole;
-      for (const btn of all('#viewMode button'))
-        btn.setAttribute('aria-pressed', (btn.dataset.fit === 'whole') === whole);
-      $('#edgeCaption').textContent = whole ? '三向全身' : '三向探头';
-      $('#fitHelp').textContent = whole
-        ? '按待机大小为角饰、尾巴和道具留出空间。底部始终直立显示全身。'
-        : '身体藏在屏幕外，自动为发梢和衣摆留出空间。';
-      trim.parentElement.hidden = whole || !canTrim;
+      const e = cfg.edges[i];
       for (const b of all('[data-where]')) b.setAttribute('aria-pressed', Number(b.dataset.where) === i);
       edges.forEach((c, n) => c.classList.toggle('chosen', i === n));
       flip.checked = e.mirror;
@@ -220,45 +206,34 @@ const localModels = (() => {
       mirror.textContent = i === 0 ? '同步到右侧' : '同步到左侧';
       for (const [key, , min, max, unit] of ranges) {
         const input = $('[data-param="' + key + '"]');
-        const pan = whole && ['x', 'y'].includes(key);
-        input.min = pan ? -100 : min;
-        input.max = pan ? 100 : whole && key === 'zoom' ? 100 : max;
+        input.min = min;
+        input.max = max;
         input.value = e[key];
-        input.nextElementSibling.textContent = e[key] + (pan ? '%' : unit);
+        input.nextElementSibling.textContent = e[key] + unit;
         input.oninput = () => {
           e[key] = Number(input.value);
-          input.nextElementSibling.textContent = e[key] + (pan ? '%' : unit);
+          input.nextElementSibling.textContent = e[key] + unit;
           draw();
         };
       }
       draw();
     }
     flip.onchange = () => {
-      activeEdges()[edge].mirror = flip.checked;
+      cfg.edges[edge].mirror = flip.checked;
       draw();
     };
     mirror.onclick = () => {
-      const e = activeEdges()[edge];
-      activeEdges()[2 - edge] = { ...e, x: -e.x, mirror: !e.mirror };
+      const e = cfg.edges[edge];
+      cfg.edges[2 - edge] = { ...e, x: -e.x, mirror: !e.mirror };
       draw();
       toast('已同步两侧');
     };
     $('#resetEdge').onclick = () => {
-      activeEdges()[edge] = cfg.whole ? wholeEdge(edge) : initialEdge(edge);
+      cfg.edges[edge] = initialEdge(edge);
       syncEdge(edge);
     };
     for (const b of all('[data-where]')) b.onclick = () => syncEdge(Number(b.dataset.where));
     edges.forEach((c, i) => (c.onclick = () => syncEdge(i)));
-    for (const btn of all('#viewMode button'))
-      btn.onclick = () => {
-        const whole = btn.dataset.fit === 'whole';
-        if (whole === cfg.whole) return;
-        cfg.whole = whole;
-        cfg.edgeMode = whole ? 'whole' : 'peek';
-
-        syncEdge(edge);
-        player.refresh();
-      };
     syncEdge(0);
   }
   async function edit(id, files) {
@@ -348,7 +323,7 @@ const localModels = (() => {
           if (info.textContent !== facts) info.textContent = facts;
         },
       });
-      bindFraming(cfg, model.canTrim, edges, player);
+      bindFraming(cfg, edges, player);
       save.hidden = false;
       clone.hidden = !id;
       async function commit(asCopy) {
